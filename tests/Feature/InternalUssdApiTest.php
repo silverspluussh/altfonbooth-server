@@ -29,6 +29,9 @@ class InternalUssdApiTest extends TestCase
             'services.ussd.signup_url' => 'https://www.altfon.com',
             'services.ussd.signup_sms_ttl_seconds' => 86400,
             'services.ussd.signup_sms_delay_seconds' => 5,
+            'services.ussd.third_party_enabled' => true,
+            'services.ussd.third_party_rate_limit_max' => 10,
+            'services.ussd.third_party_rate_limit_window_seconds' => 3600,
         ]);
     }
 
@@ -235,6 +238,102 @@ class InternalUssdApiTest extends TestCase
 
         $response->assertStatus(403)
             ->assertJson(['status' => false, 'code' => 'FORBIDDEN']);
+    }
+
+    public function test_resolve_sip_returns_the_target_and_its_balance(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+
+        Http::fake([
+            '*/booth_getbal.php*' => Http::response(['status' => 'success', 'balance' => '42.50'], 200),
+        ]);
+
+        $response = $this->internal()->postJson('/api/internal/ussd/sip/resolve', [
+            'msisdn' => '0249335549',
+            'authusername' => '999001',
+            'withBalance' => true,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.authusername', '999001')
+            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.balance', 42.5);
+
+        Http::assertSent(function ($request) {
+            return $request->method() === 'POST'
+                && str_contains($request->url(), 'booth_getbal.php')
+                && $request['accesscode'] === '999001'
+                && $request['domain'] === 'ghana.altfon.net';
+        });
+    }
+
+    public function test_resolve_sip_rejects_unknown_numbers(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', [
+            'msisdn' => '0249335549',
+            'authusername' => '1234567',
+        ])->assertStatus(404)
+            ->assertJson(['status' => false, 'code' => 'SIP_NOT_FOUND']);
+    }
+
+    public function test_resolve_sip_rejects_an_inactive_target(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $target = $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+        $target->update(['billing_acc_status' => 'suspended']);
+
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', [
+            'msisdn' => '0249335549',
+            'authusername' => '999001',
+        ])->assertStatus(403)
+            ->assertJson(['status' => false, 'code' => 'TARGET_INACTIVE']);
+    }
+
+    public function test_resolve_sip_requires_a_registered_caller(): void
+    {
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', [
+            'msisdn' => '0240000000',
+            'authusername' => '999001',
+        ])->assertStatus(404)
+            ->assertJson(['status' => false, 'code' => 'NOT_REGISTERED']);
+    }
+
+    public function test_resolve_sip_is_rate_limited_per_caller(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+        config(['services.ussd.third_party_rate_limit_max' => 2]);
+
+        $payload = ['msisdn' => '0249335549', 'authusername' => '999001'];
+
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', $payload)->assertOk();
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', $payload)->assertOk();
+
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', $payload)
+            ->assertStatus(429)
+            ->assertJson(['status' => false, 'code' => 'RATE_LIMITED'])
+            ->assertHeader('Retry-After');
+    }
+
+    public function test_resolve_sip_is_blocked_when_third_party_is_disabled(): void
+    {
+        config(['services.ussd.third_party_enabled' => false]);
+
+        $this->internal()->postJson('/api/internal/ussd/sip/resolve', [
+            'msisdn' => '0249335549',
+            'authusername' => '999001',
+        ])->assertStatus(503)
+            ->assertJson(['status' => false, 'code' => 'THIRD_PARTY_UNAVAILABLE']);
     }
 
     public function test_balance_returns_502_when_booth_fails(): void

@@ -11,6 +11,7 @@ use App\Services\UssdSignupSmsService;
 use App\Services\UssdSubscriberService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class UssdController extends Controller
 {
@@ -174,6 +175,118 @@ class UssdController extends Controller
                 'balance' => (float) $balance,
             ],
         ]);
+    }
+
+    public function resolveSip(Request $request): JsonResponse
+    {
+        if ($this->thirdPartyUnavailable()) {
+            return $this->error(
+                'THIRD_PARTY_UNAVAILABLE',
+                'Third-party lookups are temporarily unavailable.',
+                503,
+            );
+        }
+
+        $data = $request->validate([
+            'msisdn' => ['required', 'string', 'max:20'],
+            'authusername' => ['required', 'regex:/^\d+$/'],
+            'withBalance' => ['sometimes', 'boolean'],
+        ]);
+
+        $local = $this->subscribers->localMsisdn($data['msisdn']);
+
+        if ($local === null) {
+            return $this->error('INVALID_MSISDN', 'Enter a valid phone number.', 422);
+        }
+
+        $caller = $this->subscribers->resolve($local);
+
+        if (!$caller) {
+            return $this->error('NOT_REGISTERED', 'This phone number is not registered.', 404);
+        }
+
+        if (!$this->subscribers->isActive($caller)) {
+            return $this->error('ACCOUNT_INACTIVE', 'This Altfon account is not active.', 403);
+        }
+
+        $rateLimited = $this->sipLookupRateLimit($data['msisdn']);
+
+        if ($rateLimited !== null) {
+            return $rateLimited;
+        }
+
+        $account = $this->subscribers->accountByAuthUsername($data['authusername']);
+
+        if (!$account) {
+            return $this->error('SIP_NOT_FOUND', 'That Altfon number was not found.', 404);
+        }
+
+        $owner = $this->subscribers->subscriberForAccount($account);
+
+        if (!$owner) {
+            return $this->error('SIP_NOT_FOUND', 'That Altfon number was not found.', 404);
+        }
+
+        if (!$this->subscribers->isActive($owner) || !$this->subscribers->isAccountActive($account)) {
+            return $this->error('TARGET_INACTIVE', 'That Altfon number is not active.', 403);
+        }
+
+        $payload = [
+            'authusername' => $account->authusername,
+            'status' => $account->status ?: 'active',
+        ];
+
+        if ($request->boolean('withBalance')) {
+            // Keep this short so the USSD balance screen answers inside the gateway budget.
+            $response = $this->booth->getBalance($account->authusername, 3);
+            $balance = $this->booth->extractBalance($response);
+
+            if ($response === null || $balance === null || !is_numeric($balance)) {
+                return $this->error('BOOTH_UNAVAILABLE', 'Balance is not available right now.', 502);
+            }
+
+            $payload['balance'] = (float) $balance;
+        }
+
+        return response()->json([
+            'status' => true,
+            'data' => $payload,
+        ]);
+    }
+
+    private function thirdPartyUnavailable(): bool
+    {
+        return !config('services.ussd.third_party_enabled', false);
+    }
+
+    private function sipLookupRateLimit(string $msisdn): ?JsonResponse
+    {
+        $maxAttempts = (int) config('services.ussd.third_party_rate_limit_max', 10);
+
+        if ($maxAttempts <= 0) {
+            return null;
+        }
+
+        $key = 'ussd-sip-lookup:' . ($this->subscribers->internationalMsisdn($msisdn) ?? $msisdn);
+        $windowSeconds = max(
+            (int) config('services.ussd.third_party_rate_limit_window_seconds', 3600),
+            1,
+        );
+
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $response = $this->error(
+                'RATE_LIMITED',
+                'Too many attempts. Please try again later.',
+                429,
+            );
+            $response->headers->set('Retry-After', (string) RateLimiter::availableIn($key));
+
+            return $response;
+        }
+
+        RateLimiter::hit($key, $windowSeconds);
+
+        return null;
     }
 
     private function error(string $code, string $message, int $status): JsonResponse

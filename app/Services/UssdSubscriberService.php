@@ -59,6 +59,27 @@ class UssdSubscriberService
             ->first();
     }
 
+    public function accountByAuthUsername(string $authusername): ?SubscriberAuthModel
+    {
+        return SubscriberAuthModel::where('authusername', $authusername)->first();
+    }
+
+    public function subscriberForAccount(SubscriberAuthModel $account): ?SubscribersModel
+    {
+        return SubscribersModel::where('subscriberid', $account->subscriberid)->first();
+    }
+
+    public function isAccountActive(SubscriberAuthModel $account): bool
+    {
+        $status = $account->status;
+
+        if ($status === null || $status === '') {
+            return true;
+        }
+
+        return in_array(strtolower(trim((string) $status)), ['1', 'active', 'enabled', 'on', 'true'], true);
+    }
+
     public function accountSummaries(SubscribersModel $subscriber): Collection
     {
         $profiles = \App\Models\SubscriberChannelModel::where('subscriberid', $subscriber->subscriberid)

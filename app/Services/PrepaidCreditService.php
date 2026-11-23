@@ -6,6 +6,7 @@ use App\Models\PrepaidCredit;
 use App\Models\SubscriberAuthModel;
 use App\Models\SubscribersModel;
 use App\Models\UssdPaymentIntent;
+use App\Support\Msisdn;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -118,6 +119,7 @@ class PrepaidCreditService
 
             $this->syncIntent($credit);
             $this->sendSuccessSms($credit);
+            $this->sendPayerReceipt($credit);
 
             return true;
         }
@@ -174,6 +176,35 @@ class PrepaidCreditService
             'topup_attempts' => $credit->topup_attempts,
             'paid_at' => $intent->paid_at ?? $credit->paid_at,
         ]);
+    }
+
+    private function sendPayerReceipt(PrepaidCredit $credit): void
+    {
+        try {
+            $intent = UssdPaymentIntent::where('reference', $credit->transaction_id)->first();
+
+            if (!$intent || !$intent->is_third_party) {
+                return;
+            }
+
+            $phone = Msisdn::normalize((string) $intent->msisdn);
+
+            if (!$phone) {
+                return;
+            }
+
+            $amount = number_format((float) $credit->amount, 2, '.', '');
+
+            queue_otp_sms(
+                $phone,
+                "Altfon: You recharged GHS {$amount} to {$credit->authusername} successfully.",
+            );
+        } catch (Throwable $exception) {
+            Log::warning('Prepaid credit payer receipt failed to dispatch', [
+                'transaction_id' => $credit->transaction_id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     private function sendSuccessSms(PrepaidCredit $credit): void

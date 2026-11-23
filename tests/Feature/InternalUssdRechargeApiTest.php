@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\PrepaidCredit;
+use App\Jobs\SendOtpSmsJob;
 use App\Models\SubscriberAuthModel;
 use App\Models\SubscribersModel;
 use App\Models\UssdPaymentIntent;
@@ -31,6 +31,7 @@ class InternalUssdRechargeApiTest extends TestCase
             'services.ussd.payment_provider' => 'fake',
             'services.ussd.fake_payment_outcome' => 'success',
             'services.ussd.fake_payment_delay_seconds' => 0,
+            'services.ussd.third_party_enabled' => true,
         ]);
 
         Queue::fake();
@@ -89,14 +90,24 @@ class InternalUssdRechargeApiTest extends TestCase
         });
     }
 
-    private function initiate(string $msisdn = '0249335549', string $auth = '7022875', float $amount = 10)
-    {
-        return $this->internal()->postJson('/api/internal/ussd/recharge/initiate', [
+    private function initiate(
+        string $msisdn = '0249335549',
+        string $auth = '7022875',
+        float $amount = 10,
+        ?string $mode = null,
+    ) {
+        $payload = [
             'msisdn' => $msisdn,
             'authusername' => $auth,
             'amount' => $amount,
             'network' => 'MTN',
-        ]);
+        ];
+
+        if ($mode !== null) {
+            $payload['mode'] = $mode;
+        }
+
+        return $this->internal()->postJson('/api/internal/ussd/recharge/initiate', $payload);
     }
 
     public function test_recharge_requires_the_internal_token(): void
@@ -446,5 +457,100 @@ class InternalUssdRechargeApiTest extends TestCase
             'status' => UssdPaymentIntent::STATUS_FAILED,
         ]);
         $this->assertDatabaseCount('prepaid_credits', 0);
+    }
+
+    public function test_initiate_for_another_number_credits_the_target_sip(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+        $this->fakeBooth();
+
+        $response = $this->initiate(auth: '999001', mode: 'other');
+
+        $response->assertOk()
+            ->assertJsonPath('data.state', UssdPaymentIntent::STATUS_COMPLETED)
+            ->assertJsonPath('data.message', 'Payment successful.')
+            ->assertJsonPath('data.balance', 12.5);
+
+        $reference = $response->json('data.reference');
+
+        $this->assertDatabaseHas('ussd_payment_intents', [
+            'reference' => $reference,
+            'subscriberid' => 'SUB_OTHER',
+            'payer_subscriberid' => 'SUB_USSD1',
+            'is_third_party' => 1,
+            'authusername' => '999001',
+            'msisdn' => '233249335549',
+            'status' => UssdPaymentIntent::STATUS_COMPLETED,
+        ]);
+
+        $this->assertDatabaseHas('prepaid_credits', [
+            'transaction_id' => $reference,
+            'authusername' => '999001',
+            'amount' => 10,
+        ]);
+
+        Http::assertSent(function ($request) {
+            return $request->method() === 'POST'
+                && str_contains($request->url(), 'booth_topup.php')
+                && $request['accesscode'] === '999001'
+                && (float) $request['amount'] === 10.0;
+        });
+
+        Queue::assertPushed(SendOtpSmsJob::class, function (SendOtpSmsJob $job) {
+            return $job->phone === '0557466718'
+                && str_contains($job->message, 'Your recharge of GHS 10.00');
+        });
+
+        Queue::assertPushed(SendOtpSmsJob::class, function (SendOtpSmsJob $job) {
+            return $job->phone === '0249335549'
+                && str_contains($job->message, 'You recharged GHS 10.00 to 999001');
+        });
+    }
+
+    public function test_initiate_for_another_number_rejects_an_inactive_target(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $target = $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+        $target->update(['billing_acc_status' => 'suspended']);
+
+        $this->initiate(auth: '999001', mode: 'other')
+            ->assertStatus(403)
+            ->assertJson(['status' => false, 'code' => 'TARGET_INACTIVE']);
+
+        $this->assertDatabaseCount('ussd_payment_intents', 0);
+        $this->assertDatabaseCount('prepaid_credits', 0);
+    }
+
+    public function test_initiate_for_another_number_rejects_an_unknown_sip(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+
+        $this->initiate(auth: '1234567', mode: 'other')
+            ->assertStatus(404)
+            ->assertJson(['status' => false, 'code' => 'SIP_NOT_FOUND']);
+
+        $this->assertDatabaseCount('ussd_payment_intents', 0);
+        $this->assertDatabaseCount('prepaid_credits', 0);
+    }
+
+    public function test_initiate_for_another_number_is_blocked_when_disabled(): void
+    {
+        $this->createSubscriber();
+        $this->createAccount('SUB_USSD1', '7022875');
+        $this->createSubscriber('SUB_OTHER', '0557466718', '999001');
+        $this->createAccount('SUB_OTHER', '999001');
+        config(['services.ussd.third_party_enabled' => false]);
+
+        $this->initiate(auth: '999001', mode: 'other')
+            ->assertStatus(503)
+            ->assertJson(['status' => false, 'code' => 'THIRD_PARTY_UNAVAILABLE']);
+
+        $this->assertDatabaseCount('ussd_payment_intents', 0);
     }
 }

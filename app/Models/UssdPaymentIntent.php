@@ -17,6 +17,8 @@ class UssdPaymentIntent extends Model
     protected $fillable = [
         'reference',
         'subscriberid',
+        'payer_subscriberid',
+        'is_third_party',
         'authusername',
         'msisdn',
         'amount',
@@ -34,6 +36,7 @@ class UssdPaymentIntent extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'is_third_party' => 'boolean',
             'requires_otp' => 'boolean',
             'topup_attempts' => 'integer',
             'paid_at' => 'datetime',

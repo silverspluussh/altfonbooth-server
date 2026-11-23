@@ -36,7 +36,18 @@ class UssdRechargeController extends Controller
             'authusername' => ['required', 'regex:/^\d+$/'],
             'amount' => ['required', 'numeric', 'decimal:0,2'],
             'network' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'mode' => ['sometimes', 'in:self,other'],
         ]);
+
+        $mode = $data['mode'] ?? 'self';
+
+        if ($mode === 'other' && !config('services.ussd.third_party_enabled', false)) {
+            return $this->error(
+                'THIRD_PARTY_UNAVAILABLE',
+                'Third-party recharges are temporarily unavailable.',
+                503,
+            );
+        }
 
         $local = $this->subscribers->localMsisdn($data['msisdn']);
 
@@ -44,20 +55,42 @@ class UssdRechargeController extends Controller
             return $this->error('INVALID_MSISDN', 'Enter a valid phone number.', 422);
         }
 
-        $subscriber = $this->subscribers->resolve($local);
+        $payer = $this->subscribers->resolve($local);
 
-        if (!$subscriber) {
+        if (!$payer) {
             return $this->error('NOT_REGISTERED', 'This phone number is not registered.', 404);
         }
 
-        if (!$this->subscribers->isActive($subscriber)) {
+        if (!$this->subscribers->isActive($payer)) {
             return $this->error('ACCOUNT_INACTIVE', 'This Altfon account is not active.', 403);
         }
 
-        $account = $this->subscribers->accountFor($subscriber, $data['authusername']);
+        if ($mode === 'other') {
+            $account = $this->subscribers->accountByAuthUsername($data['authusername']);
 
-        if (!$account) {
-            return $this->error('FORBIDDEN', 'This SIP number does not belong to you.', 403);
+            if (!$account) {
+                return $this->error('SIP_NOT_FOUND', 'That Altfon number was not found.', 404);
+            }
+
+            $recipientOwner = $this->subscribers->subscriberForAccount($account);
+
+            if (!$recipientOwner) {
+                return $this->error('SIP_NOT_FOUND', 'That Altfon number was not found.', 404);
+            }
+
+            if (
+                !$this->subscribers->isActive($recipientOwner)
+                || !$this->subscribers->isAccountActive($account)
+            ) {
+                return $this->error('TARGET_INACTIVE', 'That Altfon number is not active.', 403);
+            }
+        } else {
+            $recipientOwner = $payer;
+            $account = $this->subscribers->accountFor($payer, $data['authusername']);
+
+            if (!$account) {
+                return $this->error('FORBIDDEN', 'This SIP number does not belong to you.', 403);
+            }
         }
 
         $amount = round((float) $data['amount'], 2);
@@ -105,11 +138,13 @@ class UssdRechargeController extends Controller
 
         try {
             $intent = $this->payments->initiate(
-                $subscriber,
+                $payer,
+                $recipientOwner,
                 $account,
                 $msisdn,
                 $amount,
                 $network,
+                $mode === 'other',
             );
         } catch (PaymentInitFailedException $exception) {
             return $this->error('PAYMENT_INIT_FAILED', $exception->getMessage(), 502);

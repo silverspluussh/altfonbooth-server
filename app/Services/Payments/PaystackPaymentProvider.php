@@ -28,6 +28,8 @@ class PaystackPaymentProvider implements PaymentProvider
             'metadata' => [
                 'authusername' => $intent->authusername,
                 'subscriberid' => $intent->subscriberid,
+                'payer_subscriberid' => $intent->payer_subscriberid,
+                'is_third_party' => (bool) $intent->is_third_party,
                 'source' => 'ussd',
             ],
         ];
@@ -192,11 +194,24 @@ class PaystackPaymentProvider implements PaymentProvider
 
     private function emailFor(UssdPaymentIntent $intent): string
     {
-        $email = SubscribersModel::where('subscriberid', $intent->subscriberid)->value('emailaddress');
-        $email = is_string($email) ? trim($email) : '';
+        $subscriberids = [];
 
-        if ($this->isValidEmail($email)) {
-            return $email;
+        // For a gift, the payer should receive the Paystack receipt, not the recipient.
+        if ($intent->is_third_party && $intent->payer_subscriberid) {
+            $subscriberids[] = $intent->payer_subscriberid;
+        }
+
+        if ($intent->subscriberid) {
+            $subscriberids[] = $intent->subscriberid;
+        }
+
+        foreach (array_unique($subscriberids) as $subscriberid) {
+            $email = SubscribersModel::where('subscriberid', $subscriberid)->value('emailaddress');
+            $email = is_string($email) ? trim($email) : '';
+
+            if ($this->isValidEmail($email)) {
+                return $email;
+            }
         }
 
         $fallback = trim((string) config('services.paystack.fallback_email', ''));

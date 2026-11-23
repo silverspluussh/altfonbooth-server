@@ -33,11 +33,13 @@ class UssdPaymentService
     }
 
     public function initiate(
-        SubscribersModel $subscriber,
+        SubscribersModel $payer,
+        SubscribersModel $recipientOwner,
         SubscriberAuthModel $account,
         string $msisdn,
         float $amount,
         ?string $network,
+        bool $thirdParty = false,
     ): UssdPaymentIntent {
         $existing = UssdPaymentIntent::where('msisdn', $msisdn)
             ->where('authusername', $account->authusername)
@@ -53,7 +55,9 @@ class UssdPaymentService
 
         $intent = UssdPaymentIntent::create([
             'reference' => $this->createReference(),
-            'subscriberid' => $subscriber->subscriberid,
+            'subscriberid' => $recipientOwner->subscriberid,
+            'payer_subscriberid' => $payer->subscriberid,
+            'is_third_party' => $thirdParty,
             'authusername' => $account->authusername,
             'msisdn' => $msisdn,
             'amount' => $amount,

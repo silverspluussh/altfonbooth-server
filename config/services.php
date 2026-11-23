@@ -44,6 +44,12 @@ return [
         'recharge_max' => (float) env('USSD_RECHARGE_MAX', 500),
         'recharge_rate_limit_max' => (int) env('USSD_RECHARGE_RATE_LIMIT_MAX', 5),
         'recharge_rate_limit_window_seconds' => (int) env('USSD_RECHARGE_RATE_LIMIT_WINDOW_SECONDS', 3600),
+        'third_party_enabled' => filter_var(
+            env('USSD_THIRD_PARTY_ENABLED', env('APP_ENV', 'production') !== 'production'),
+            FILTER_VALIDATE_BOOLEAN
+        ),
+        'third_party_rate_limit_max' => (int) env('USSD_THIRD_PARTY_RATE_LIMIT_MAX', 10),
+        'third_party_rate_limit_window_seconds' => (int) env('USSD_THIRD_PARTY_RATE_LIMIT_WINDOW_SECONDS', 3600),
         'payment_provider' => env('USSD_PAYMENT_PROVIDER', 'fake'),
         'fake_payment_outcome' => env('USSD_FAKE_PAYMENT_OUTCOME', 'success'),
         'fake_payment_delay_seconds' => (int) env('USSD_FAKE_PAYMENT_DELAY_SECONDS', 2),
