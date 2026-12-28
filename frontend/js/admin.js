@@ -111,10 +111,8 @@ const ADMIN_PAGE_TITLES = {
     login: 'Sign in'
 };
 
-function setAdminTopbar(view) {
+function setAdminPageTitle(view) {
     const title = ADMIN_PAGE_TITLES[view] || 'Admin';
-    const topbarTitle = document.getElementById('admin-topbar-title');
-    if (topbarTitle) topbarTitle.textContent = title;
     document.title = `${title} | Altfon Admin`;
 }
 
@@ -183,7 +181,7 @@ const AdminRouter = {
             if (loginView && loginView.classList.contains('is-hidden')) {
                 showAdminLogin();
             }
-            setAdminTopbar('login');
+            setAdminPageTitle('login');
             return;
         }
 
@@ -200,7 +198,7 @@ const AdminRouter = {
         showAdminApp();
         this.currentView = view;
         setActiveNav(view);
-        setAdminTopbar(view);
+        setAdminPageTitle(view);
 
         const renderFn = this.routes[view] || renderDashboard;
         renderFn();
@@ -267,7 +265,12 @@ function pageHeaderHtml(options) {
     return `
         <div class="alt-page__header">
             <div class="alt-page__heading">
-                <h1 class="alt-page__title">${escapeHtml(settings.title)}</h1>
+                <div class="alt-page__title-row">
+                    <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <h1 class="alt-page__title">${escapeHtml(settings.title)}</h1>
+                </div>
                 ${settings.description ? `<p class="alt-page__description">${escapeHtml(settings.description)}</p>` : ''}
             </div>
             ${settings.actions ? `<div class="alt-page__actions">${settings.actions}</div>` : ''}
@@ -386,7 +389,7 @@ function tableNoun(table, count) {
     return table.resultNoun;
 }
 
-function paginationHtml(totalPages, currentPage, start, end, total) {
+function paginationHtml(totalPages, currentPage, start, end, total, pageAttribute = 'data-page') {
     const pages = [];
     if (totalPages <= 7) {
         for (let page = 1; page <= totalPages; page += 1) pages.push(page);
@@ -400,14 +403,14 @@ function paginationHtml(totalPages, currentPage, start, end, total) {
         pages.push(totalPages);
     }
 
-    const prevButton = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" data-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''} aria-label="Previous page"><i data-lucide="chevron-left"></i></button>`;
-    const nextButton = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" data-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''} aria-label="Next page"><i data-lucide="chevron-right"></i></button>`;
+    const prevButton = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" ${pageAttribute}="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''} aria-label="Previous page"><i data-lucide="chevron-left"></i></button>`;
+    const nextButton = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" ${pageAttribute}="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''} aria-label="Next page"><i data-lucide="chevron-right"></i></button>`;
     const pageButtons = pages.map((page) => {
         if (page === 'dots') {
             return '<span class="alt-muted alt-text-xs" aria-hidden="true">…</span>';
         }
         const active = page === currentPage;
-        return `<button type="button" class="alt-btn ${active ? 'alt-btn--primary' : 'alt-btn--ghost'} alt-btn--sm alt-page-btn" data-page="${page}" ${active ? 'aria-current="page"' : ''}>${page}</button>`;
+        return `<button type="button" class="alt-btn ${active ? 'alt-btn--primary' : 'alt-btn--ghost'} alt-btn--sm alt-page-btn" ${pageAttribute}="${page}" ${active ? 'aria-current="page"' : ''}>${page}</button>`;
     }).join('');
 
     return `<div class="alt-pagination">${prevButton}${pageButtons}${nextButton}<span class="alt-pagination__info">Showing ${start + 1}–${end} of ${total}</span></div>`;
@@ -432,7 +435,7 @@ function renderTable(tableId) {
 
     if (table.error) {
         setTableCount(tableId, 'Unavailable');
-        container.innerHTML = Portal.states.error({
+        container.innerHTML = `<div class="alt-table-state">${Portal.states.error({
             title: table.errorTitle,
             message: table.error,
             compact: true,
@@ -442,7 +445,7 @@ function renderTable(tableId) {
                 icon: 'refresh-cw',
                 attrs: { 'data-table-retry': '' }
             }
-        });
+        })}</div>`;
         Portal.refreshIcons();
         const retryButton = container.querySelector('[data-table-retry]');
         if (retryButton) {
@@ -465,16 +468,16 @@ function renderTable(tableId) {
         : `${table.data.length} ${tableNoun(table, table.data.length)}`);
 
     if (!table.data.length) {
-        container.innerHTML = Portal.states.empty({
+        container.innerHTML = `<div class="alt-table-state">${Portal.states.empty({
             ...table.emptyState,
             action: table.emptyState.action || undefined
-        });
+        })}</div>`;
         Portal.refreshIcons();
         return;
     }
 
     if (!filtered.length) {
-        container.innerHTML = Portal.states.empty({
+        container.innerHTML = `<div class="alt-table-state">${Portal.states.empty({
             title: 'No results match your search',
             message: `No ${table.resultNoun} match “${table.query}”.`,
             icon: 'search',
@@ -485,7 +488,7 @@ function renderTable(tableId) {
                 icon: 'x',
                 attrs: { 'data-table-clear': '' }
             }
-        });
+        })}</div>`;
         Portal.refreshIcons();
         const clearButton = container.querySelector('[data-table-clear]');
         if (clearButton) {
@@ -519,16 +522,16 @@ function renderTable(tableId) {
 
         const actionsHtml = actionColumn
             ? `<td class="alt-table__actions"><div class="alt-table__actions-inner">${table.actions.filter((action) => !action.show || action.show(row)).map((action) => {
-                const tone = action.tone ? ` alt-icon-btn--${action.tone}` : '';
                 const ariaLabel = `${action.label}${rowLabel ? ` ${rowLabel}` : ''}`;
-                return `<button type="button" class="alt-icon-btn alt-icon-btn--sm${tone}" data-row-action="${escapeHtml(action.key)}" data-row-index="${fullIndex}" aria-label="${escapeHtml(ariaLabel)}" title="${escapeHtml(action.label)}"><i data-lucide="${escapeHtml(action.icon)}"></i></button>`;
+                const actionTone = action.tone ? ` alt-table__action--${action.tone}` : '';
+                return `<button type="button" class="alt-table__action${actionTone}" data-row-action="${escapeHtml(action.key)}" data-row-index="${fullIndex}" aria-label="${escapeHtml(ariaLabel)}" title="${escapeHtml(action.label)}"><i data-lucide="${escapeHtml(action.icon)}"></i><span>${escapeHtml(action.label)}</span></button>`;
             }).join('')}</div></td>`
             : '';
 
         return `<tr>${cells}${actionsHtml}</tr>`;
     }).join('');
 
-    const pagination = totalPages > 1 ? paginationHtml(totalPages, table.currentPage, start, end, filtered.length) : '';
+    const pagination = paginationHtml(totalPages, table.currentPage, start, end, filtered.length);
     container.innerHTML = `<div class="alt-table-wrap"><table class="alt-table alt-table--compact"><thead>${header}</thead><tbody>${rows}</tbody></table></div>${pagination}`;
     Portal.refreshIcons();
 
@@ -711,22 +714,53 @@ function renderDashboardMetrics(data) {
     Portal.refreshIcons();
 }
 
+const _dashboardPaging = {
+    subs: { page: 1, data: [] },
+    txns: { page: 1, data: [] }
+};
+const DASHBOARD_PAGE_SIZE = 5;
+
+function dashboardPageSlice(key, items) {
+    const perPage = DASHBOARD_PAGE_SIZE;
+    const total = items.length;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const page = Math.min(Math.max(1, _dashboardPaging[key].page || 1), totalPages);
+    _dashboardPaging[key].page = page;
+    const start = (page - 1) * perPage;
+    const end = Math.min(start + perPage, total);
+    return { page, totalPages, start, end, total, items: items.slice(start, end) };
+}
+
+function bindDashboardPagination(element, key, renderFn) {
+    element.querySelectorAll('[data-dashboard-page]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const page = Number(button.dataset.dashboardPage);
+            if (!Number.isFinite(page) || page < 1) return;
+            _dashboardPaging[key].page = page;
+            renderFn(_dashboardPaging[key].data);
+        });
+    });
+}
+
 function renderDashboardRecentSubs(list) {
     const element = document.getElementById('dashboard-subs');
     if (!element) return;
+    _dashboardPaging.subs.data = list;
     if (!list.length) {
-        element.innerHTML = Portal.states.empty({
+        _dashboardPaging.subs.page = 1;
+        element.innerHTML = `<div class="alt-table-state">${Portal.states.empty({
             title: 'No subscribers yet',
             message: 'New subscriber accounts will appear here.',
             icon: 'users',
             compact: true,
             action: { label: 'Add subscriber', icon: 'plus', attrs: { 'data-admin-action': 'subscriber:add' } }
-        });
+        })}</div>`;
         Portal.refreshIcons();
         return;
     }
 
-    const rows = list.slice(0, 5).map((subscriber) => `
+    const pageData = dashboardPageSlice('subs', list);
+    const rows = pageData.items.map((subscriber) => `
         <tr>
             <td><div class="alt-table__primary">${escapeHtml(subscriber.fullname)}</div></td>
             <td class="alt-muted">${escapeHtml(subscriber.emailaddress)}</td>
@@ -735,26 +769,30 @@ function renderDashboardRecentSubs(list) {
         </tr>
     `).join('');
 
-    element.innerHTML = `<div class="alt-table-wrap"><table class="alt-table alt-table--compact"><thead><tr><th>Name</th><th>Email</th><th>Username</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    element.innerHTML = `<div class="alt-table-wrap"><table class="alt-table alt-table--compact"><thead><tr><th>Name</th><th>Email</th><th>Username</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>${paginationHtml(pageData.totalPages, pageData.page, pageData.start, pageData.end, pageData.total, 'data-dashboard-page')}`;
     Portal.refreshIcons();
+    bindDashboardPagination(element, 'subs', renderDashboardRecentSubs);
 }
 
 function renderDashboardRecentTxns(list) {
     const element = document.getElementById('dashboard-txns');
     if (!element) return;
+    _dashboardPaging.txns.data = list;
     if (!list.length) {
-        element.innerHTML = Portal.states.empty({
+        _dashboardPaging.txns.page = 1;
+        element.innerHTML = `<div class="alt-table-state">${Portal.states.empty({
             title: 'No transactions yet',
             message: 'Prepaid credit activity will appear here.',
             icon: 'receipt',
             compact: true,
             action: { label: 'Add credits', icon: 'wallet', attrs: { 'data-admin-action': 'credit:add' } }
-        });
+        })}</div>`;
         Portal.refreshIcons();
         return;
     }
 
-    const rows = list.slice(0, 8).map((transaction) => `
+    const pageData = dashboardPageSlice('txns', list);
+    const rows = pageData.items.map((transaction) => `
         <tr>
             <td><span class="alt-mono alt-table__primary">${escapeHtml(transaction.authusername)}</span></td>
             <td class="alt-table__num">${Portal.formatMoney(transaction.amount)}</td>
@@ -763,8 +801,9 @@ function renderDashboardRecentTxns(list) {
         </tr>
     `).join('');
 
-    element.innerHTML = `<div class="alt-table-wrap"><table class="alt-table alt-table--compact"><thead><tr><th>SIP account</th><th class="alt-table__num">Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    element.innerHTML = `<div class="alt-table-wrap"><table class="alt-table alt-table--compact"><thead><tr><th>SIP account</th><th class="alt-table__num">Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div>${paginationHtml(pageData.totalPages, pageData.page, pageData.start, pageData.end, pageData.total, 'data-dashboard-page')}`;
     Portal.refreshIcons();
+    bindDashboardPagination(element, 'txns', renderDashboardRecentTxns);
 }
 
 async function loadDashboard() {
@@ -784,8 +823,8 @@ async function loadDashboard() {
         if (metrics) {
             metrics.innerHTML = `<div class="alt-alert alt-alert--danger" role="alert"><span class="alt-alert__icon"><i data-lucide="circle-x"></i></span><div class="alt-alert__content"><span class="alt-alert__title">Could not load metrics</span><span>${escapeHtml(message)}</span></div><button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-alert__action" data-admin-action="dashboard:load">Try again</button></div>`;
         }
-        if (subs) subs.innerHTML = dashboardErrorHtml(message);
-        if (txns) txns.innerHTML = dashboardErrorHtml(message);
+        if (subs) subs.innerHTML = `<div class="alt-table-state">${dashboardErrorHtml(message)}</div>`;
+        if (txns) txns.innerHTML = `<div class="alt-table-state">${dashboardErrorHtml(message)}</div>`;
         Portal.refreshIcons();
     }
 }

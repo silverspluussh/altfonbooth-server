@@ -15,7 +15,22 @@
     dest: { loading: true, loaded: false, error: null, items: [] },
     history: { loading: true, loaded: false, error: null, items: [] },
     pending: { loading: true, loaded: false, error: null, items: [] },
-    destinationQuery: ''
+    destinationQuery: '',
+    pages: {
+      overviewSip: 1,
+      overviewActivity: 1,
+      destinations: 1,
+      billingHistory: 1,
+      billingPending: 1
+    }
+  };
+
+  const PAGE_SIZES = {
+    overviewSip: 4,
+    overviewActivity: 5,
+    destinations: 15,
+    billingHistory: 15,
+    billingPending: 15
   };
 
   let currentUser = null;
@@ -81,6 +96,55 @@
 
   function skeletonTable(rows, columns) {
     return `<div class="alt-table-wrap" aria-hidden="true"><table class="alt-table alt-table--compact"><tbody>${Portal.states.skeletonRows(rows, columns)}</tbody></table></div>`;
+  }
+
+  function tableStateWrap(html) {
+    return `<div class="alt-table-state">${html}</div>`;
+  }
+
+  function sliceForPage(key, items) {
+    const perPage = PAGE_SIZES[key] || 15;
+    const total = items.length;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const page = Math.min(Math.max(1, state.pages[key] || 1), totalPages);
+    state.pages[key] = page;
+    const start = (page - 1) * perPage;
+    const end = Math.min(start + perPage, total);
+    return {
+      page,
+      totalPages,
+      total,
+      start,
+      end,
+      items: items.slice(start, end)
+    };
+  }
+
+  function paginationMarkup(key, pageData) {
+    if (!pageData.total) return '';
+    const pages = [];
+    if (pageData.totalPages <= 7) {
+      for (let page = 1; page <= pageData.totalPages; page += 1) pages.push(page);
+    } else {
+      pages.push(1);
+      if (pageData.page > 3) pages.push('dots');
+      const from = Math.max(2, pageData.page - 1);
+      const to = Math.min(pageData.totalPages - 1, pageData.page + 1);
+      for (let page = from; page <= to; page += 1) pages.push(page);
+      if (pageData.page < pageData.totalPages - 2) pages.push('dots');
+      pages.push(pageData.totalPages);
+    }
+
+    const pageButton = (page, label, disabled, current) => `
+      <button type="button" class="alt-btn ${current ? 'alt-btn--primary' : 'alt-btn--ghost'} alt-btn--sm alt-page-btn" data-action="paginate" data-table-key="${key}" data-page="${page}" ${disabled ? 'disabled' : ''} ${current ? 'aria-current="page"' : ''}>${label}</button>
+    `;
+    const prev = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" data-action="paginate" data-table-key="${key}" data-page="${pageData.page - 1}" ${pageData.page <= 1 ? 'disabled' : ''} aria-label="Previous page"><i data-lucide="chevron-left"></i></button>`;
+    const next = `<button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-page-btn" data-action="paginate" data-table-key="${key}" data-page="${pageData.page + 1}" ${pageData.page >= pageData.totalPages ? 'disabled' : ''} aria-label="Next page"><i data-lucide="chevron-right"></i></button>`;
+    const pageButtons = pages.map((page) => (page === 'dots'
+      ? '<span class="alt-muted alt-text-xs" aria-hidden="true">…</span>'
+      : pageButton(page, page, false, page === pageData.page))).join('');
+
+    return `<div class="alt-pagination">${prev}${pageButtons}${next}<span class="alt-pagination__info">Showing ${pageData.start + 1}–${pageData.end} of ${pageData.total}</span></div>`;
   }
 
   function errorState(title, message, actionLabel, actionName) {
@@ -183,28 +247,29 @@
     }
 
     if (auth.error) {
-      setHtml(element, errorState('Could not load SIP accounts', 'Check your connection and try again.', 'Try again', 'retry-accounts'));
+      setHtml(element, tableStateWrap(errorState('Could not load SIP accounts', 'Check your connection and try again.', 'Try again', 'retry-accounts')));
       return;
     }
 
     if (!auth.items.length) {
-      setHtml(element, Portal.states.empty({
+      setHtml(element, tableStateWrap(Portal.states.empty({
         title: 'No SIP accounts yet',
         message: 'Create a SIP account to start receiving calls and adding destinations.',
         icon: 'phone',
         compact: true,
         action: { label: 'New SIP account', icon: 'plus', attrs: { 'data-action': 'new-sip' } }
-      }));
+      })));
       return;
     }
 
-    const rows = auth.items.slice(0, 4).map((account) => `
+    const pageData = sliceForPage('overviewSip', auth.items);
+    const rows = pageData.items.map((account) => `
       <tr>
         <td><span class="alt-mono alt-table__primary">${Portal.escapeHtml(account.authusername)}</span></td>
         <td class="alt-table__num">${Portal.formatMoney(account.balance)}</td>
         <td>${badge(account.status, accountTone(account.status))}</td>
         <td class="alt-table__actions">
-          <button type="button" class="alt-btn alt-btn--outline alt-btn--sm" data-action="top-up" data-username="${Portal.escapeHtml(account.authusername)}">Top up</button>
+          <button type="button" class="alt-table__action" data-action="top-up" data-username="${Portal.escapeHtml(account.authusername)}"><i data-lucide="wallet"></i><span>Top up</span></button>
         </td>
       </tr>
     `).join('');
@@ -218,6 +283,7 @@
           <tbody>${rows}</tbody>
         </table>
       </div>
+      ${paginationMarkup('overviewSip', pageData)}
     `);
   }
 
@@ -232,22 +298,23 @@
     }
 
     if (history.error) {
-      setHtml(element, errorState('Could not load recent top-ups', 'Check your connection and try again.', 'Try again', 'retry-history'));
+      setHtml(element, tableStateWrap(errorState('Could not load recent top-ups', 'Check your connection and try again.', 'Try again', 'retry-history')));
       return;
     }
 
     if (!history.items.length) {
-      setHtml(element, Portal.states.empty({
+      setHtml(element, tableStateWrap(Portal.states.empty({
         title: 'No top-ups yet',
         message: 'Completed prepaid purchases will appear here.',
         icon: 'receipt',
         compact: true,
         action: { label: 'Buy credits', icon: 'wallet', attrs: { 'data-action': 'top-up' } }
-      }));
+      })));
       return;
     }
 
-    const rows = history.items.slice(0, 5).map((item) => `
+    const pageData = sliceForPage('overviewActivity', history.items);
+    const rows = pageData.items.map((item) => `
       <tr>
         <td class="alt-muted">${Portal.formatDate(item.created_at)}</td>
         <td class="alt-table__num">${Portal.formatMoney(item.amount)}</td>
@@ -264,6 +331,7 @@
           <tbody>${rows}</tbody>
         </table>
       </div>
+      ${paginationMarkup('overviewActivity', pageData)}
     `);
   }
 
@@ -352,18 +420,18 @@
 
     if (dest.error) {
       if (countElement) countElement.textContent = 'Unavailable';
-      setHtml(element, errorState('Could not load destinations', 'Check your connection and try again.', 'Try again', 'retry-destinations'));
+      setHtml(element, tableStateWrap(errorState('Could not load destinations', 'Check your connection and try again.', 'Try again', 'retry-destinations')));
       return;
     }
 
     if (!dest.items.length) {
       if (countElement) countElement.textContent = '0 destinations';
-      setHtml(element, Portal.states.empty({
+      setHtml(element, tableStateWrap(Portal.states.empty({
         title: 'No destinations yet',
         message: 'Add a destination number to route incoming calls to one of your SIP accounts.',
         icon: 'map-pin',
         action: { label: 'Add destination', icon: 'plus', attrs: { 'data-action': 'add-destination' } }
-      }));
+      })));
       return;
     }
 
@@ -379,23 +447,24 @@
     }
 
     if (!filtered.length) {
-      setHtml(element, Portal.states.empty({
+      setHtml(element, tableStateWrap(Portal.states.empty({
         title: 'No matching destinations',
         message: `No destinations match “${state.destinationQuery.trim()}”.`,
         icon: 'search',
         compact: true,
         action: { label: 'Clear search', icon: 'x', variant: 'outline', attrs: { 'data-action': 'clear-dest-search' } }
-      }));
+      })));
       return;
     }
 
-    const rows = filtered.map((item) => `
+    const pageData = sliceForPage('destinations', filtered);
+    const rows = pageData.items.map((item) => `
       <tr>
         <td><span class="alt-mono alt-table__primary">${Portal.escapeHtml(item.authusername)}</span></td>
         <td><span class="alt-mono">${Portal.escapeHtml(item.destination)}</span></td>
         <td class="alt-table__actions">
-          <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-icon-btn--danger" data-action="delete-destination" data-username="${Portal.escapeHtml(item.authusername)}" data-destination="${Portal.escapeHtml(item.destination)}" aria-label="Delete destination ${Portal.escapeHtml(item.destination)}">
-            <i data-lucide="trash-2"></i>
+          <button type="button" class="alt-table__action alt-table__action--danger" data-action="delete-destination" data-username="${Portal.escapeHtml(item.authusername)}" data-destination="${Portal.escapeHtml(item.destination)}" aria-label="Delete destination ${Portal.escapeHtml(item.destination)}">
+            <i data-lucide="trash-2"></i><span>Delete</span>
           </button>
         </td>
       </tr>
@@ -410,6 +479,7 @@
           <tbody>${rows}</tbody>
         </table>
       </div>
+      ${paginationMarkup('destinations', pageData)}
     `);
   }
 
@@ -436,26 +506,28 @@
     }
 
     if (source.error) {
-      setHtml(element, errorState(
+      setHtml(element, tableStateWrap(errorState(
         isHistory ? 'Could not load purchase history' : 'Could not load pending top-ups',
         'Check your connection and try again.',
         'Try again',
         isHistory ? 'retry-history' : 'retry-pending'
-      ));
+      )));
       return;
     }
 
     if (!source.items.length) {
-      setHtml(element, Portal.states.empty({
+      setHtml(element, tableStateWrap(Portal.states.empty({
         title: isHistory ? 'No purchase history yet' : 'No pending top-ups',
         message: isHistory ? 'Completed prepaid purchases will appear here.' : 'Top-ups that are still being confirmed will appear here.',
         icon: isHistory ? 'receipt' : 'clock',
         compact: true
-      }));
+      })));
       return;
     }
 
-    const rows = source.items.map(transactionRow).join('');
+    const pageKey = isHistory ? 'billingHistory' : 'billingPending';
+    const pageData = sliceForPage(pageKey, source.items);
+    const rows = pageData.items.map(transactionRow).join('');
     setHtml(element, `
       <div class="alt-table-wrap">
         <table class="alt-table alt-table--compact">
@@ -465,6 +537,7 @@
           <tbody>${rows}</tbody>
         </table>
       </div>
+      ${paginationMarkup(pageKey, pageData)}
     `);
   }
 
@@ -828,7 +901,7 @@
     layer.footer.querySelector('[data-credentials-done]').addEventListener('click', layer.close);
   }
 
-  function openTopUpDrawer(username) {
+  function openTopUpDialog(username) {
     if (state.auth.loading) {
       Portal.toast('Still loading your SIP accounts. Try again in a moment.', { type: 'info', title: 'Please wait' });
       return;
@@ -852,10 +925,11 @@
       </option>
     `).join('');
 
-    const layer = Portal.openDrawer({
+    const layer = Portal.openDialog({
       title: 'Buy prepaid credits',
       description: 'Choose an account and amount. You will continue to Paystack to complete the payment securely.',
       size: 'md',
+      className: 'alt-dialog--topup',
       content: `
         <form id="topup-form" class="alt-stack">
           <div class="alt-field">
@@ -1157,7 +1231,6 @@
     });
 
     const title = ROUTE_TITLES[resolved];
-    setText('user-topbar-title', title);
     document.title = `${title} | Altfon Portal`;
     Portal.closeMenus();
     window.scrollTo(0, 0);
@@ -1170,7 +1243,7 @@
     if (action === 'new-sip') {
       openCreateSipDialog();
     } else if (action === 'top-up') {
-      openTopUpDrawer(element.dataset.username || '');
+      openTopUpDialog(element.dataset.username || '');
     } else if (action === 'add-destination') {
       openAddDestinationDrawer();
     } else if (action === 'retry-profile') {
@@ -1196,12 +1269,29 @@
       await copyText(element.dataset.value || '', 'SIP number');
     } else if (action === 'clear-dest-search') {
       state.destinationQuery = '';
+      state.pages.destinations = 1;
       const searchInput = document.getElementById('dest-search');
       if (searchInput) {
         searchInput.value = '';
         searchInput.focus();
       }
       renderDestinationsPage();
+    } else if (action === 'paginate') {
+      const key = element.dataset.tableKey;
+      const page = Number(element.dataset.page);
+      if (!key || !Number.isFinite(page)) return;
+      state.pages[key] = page;
+      if (key === 'overviewSip') {
+        renderOverviewSipWidget();
+      } else if (key === 'overviewActivity') {
+        renderOverviewActivityWidget();
+      } else if (key === 'destinations') {
+        renderDestinationsPage();
+      } else if (key === 'billingHistory') {
+        renderBillingPanel('history');
+      } else if (key === 'billingPending') {
+        renderBillingPanel('pending');
+      }
     }
   }
 
@@ -1219,6 +1309,7 @@
     if (searchInput) {
       searchInput.addEventListener('input', () => {
         state.destinationQuery = searchInput.value;
+        state.pages.destinations = 1;
         renderDestinationsPage();
       });
     }

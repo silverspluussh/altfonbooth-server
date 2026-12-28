@@ -11,50 +11,96 @@
 <body class="alt-portal">
 
 <main id="login-view" class="alt-auth">
-    <section class="alt-auth__card" aria-labelledby="admin-login-title">
-        <div class="alt-auth__brand">
-            <span class="alt-brand__mark">A</span>
-            <span class="alt-brand__name">Altfon <span>Admin</span></span>
-        </div>
+    <div class="alt-auth__frame">
+        <aside class="alt-auth__aside">
+            <div class="alt-auth__brand">
+                <img class="alt-auth__logo" src="images/app_logo.png" alt="">
+                <span class="alt-brand__name">Altfon <span>Admin</span></span>
+            </div>
 
-        <h1 class="alt-auth__title" id="admin-login-title">Admin sign in</h1>
-        <p class="alt-auth__description">Sign in to manage subscribers, SIP accounts and platform billing.</p>
+            <div class="alt-auth__aside-copy">
+                <p class="alt-auth__eyebrow">Altfon Admin</p>
+                <h2 class="alt-auth__aside-title">Operate the platform with clarity.</h2>
+                <p class="alt-auth__aside-description">Manage subscribers, SIP accounts, destinations and billing from one secure workspace.</p>
+            </div>
 
-        <form id="login-form" class="alt-auth__form" novalidate>
-            <div class="alt-alert alt-alert--danger" id="admin-login-alert" role="alert" tabindex="-1" hidden>
-                <span class="alt-alert__icon" id="admin-login-alert-icon"></span>
-                <div class="alt-alert__content">
-                    <span class="alt-alert__title" id="admin-login-alert-title"></span>
-                    <span id="admin-login-alert-message"></span>
+            <ul class="alt-auth__points">
+                <li>
+                    <span class="alt-auth__point-icon"><i data-lucide="users"></i></span>
+                    <div>
+                        <strong>Subscriber &amp; SIP control</strong>
+                        <span>Create and manage accounts and phone numbers.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="alt-auth__point-icon"><i data-lucide="map-pin"></i></span>
+                    <div>
+                        <strong>Destinations &amp; routing</strong>
+                        <span>Keep numbers connected to the right SIP accounts.</span>
+                    </div>
+                </li>
+                <li>
+                    <span class="alt-auth__point-icon"><i data-lucide="credit-card"></i></span>
+                    <div>
+                        <strong>Credits &amp; billing oversight</strong>
+                        <span>Review transactions and add credits confidently.</span>
+                    </div>
+                </li>
+            </ul>
+        </aside>
+
+        <section class="alt-auth__card" aria-labelledby="admin-login-title">
+            <div class="alt-auth__card-heading">
+                <span class="alt-auth__eyebrow alt-auth__eyebrow--card">Administrator access</span>
+                <h1 class="alt-auth__title" id="admin-login-title">Admin sign in</h1>
+                <p class="alt-auth__description">Sign in to manage subscribers, SIP accounts and platform billing.</p>
+            </div>
+
+            <form id="login-form" class="alt-auth__form" novalidate>
+                <div class="alt-alert alt-alert--danger" id="admin-login-alert" role="alert" tabindex="-1" hidden>
+                    <span class="alt-alert__icon" id="admin-login-alert-icon"></span>
+                    <div class="alt-alert__content">
+                        <span class="alt-alert__title" id="admin-login-alert-title"></span>
+                        <span id="admin-login-alert-message"></span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="alt-field">
-                <label class="alt-label" for="login-username">Username</label>
-                <input class="alt-input" id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="login-username-error" autofocus>
-                <span class="alt-field__error" id="login-username-error" hidden>
-                    <i data-lucide="circle-x"></i><span data-field-error-text></span>
-                </span>
-            </div>
-
-            <div class="alt-field">
-                <label class="alt-label" for="login-password">Password</label>
-                <div class="alt-password-field">
-                    <input class="alt-input" id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
-                    <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="login-password">
-                        <i data-lucide="eye"></i>
-                    </button>
+                <div class="alt-field">
+                    <label class="alt-label" for="login-username">Username</label>
+                    <div class="alt-auth__control">
+                        <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                        <input class="alt-input alt-auth__input" id="login-username" name="username" type="text" placeholder="Enter your username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="login-username-error" autofocus>
+                    </div>
+                    <span class="alt-field__error" id="login-username-error" hidden><span data-field-error-text></span></span>
                 </div>
-                <span class="alt-field__error" id="login-password-error" hidden>
-                    <i data-lucide="circle-x"></i><span data-field-error-text></span>
-                </span>
-            </div>
 
-            <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block">Log in</button>
-        </form>
+                <div class="alt-field">
+                    <div class="alt-auth__label-row">
+                        <label class="alt-label" for="login-password">Password</label>
+                        <a class="alt-auth__forgot" href="forgot-password?type=admin">Forgot password?</a>
+                    </div>
+                    <div class="alt-auth__control alt-password-field">
+                        <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                        <input class="alt-input alt-auth__input" id="login-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required aria-describedby="login-password-error">
+                        <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="login-password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <span class="alt-field__error" id="login-password-error" hidden><span data-field-error-text></span></span>
+                </div>
 
-        <p class="alt-auth__footer">Access is limited to authorised Altfon administrators.</p>
-    </section>
+                <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block alt-auth__submit">
+                    <span>Log in</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+
+            <p class="alt-auth__footer">
+                <i data-lucide="shield"></i>
+                <span>Access is limited to authorised Altfon administrators.</span>
+            </p>
+        </section>
+    </div>
 </main>
 
 <div id="app-view" class="alt-shell is-hidden" data-portal-shell>
@@ -104,7 +150,7 @@
                 <div class="alt-nav__group">
                     <div class="alt-nav__label">Administration</div>
                     <a class="alt-nav__item" href="#admins" data-view="admins" data-admin-super-only hidden>
-                        <i data-lucide="shield"></i><span>Admin management</span>
+                        <i data-lucide="shield"></i><span>Admins</span>
                     </a>
                     <a class="alt-nav__item" href="#settings" data-view="settings">
                         <i data-lucide="settings"></i><span>Settings</span>
@@ -121,7 +167,7 @@
                     <div class="alt-sidebar__user-meta" data-admin-role>Administrator</div>
                 </div>
             </div>
-            <button type="button" class="alt-nav__item alt-nav__item--button" data-admin-logout>
+            <button type="button" class="alt-nav__item alt-nav__item--button alt-nav__item--danger" data-admin-logout>
                 <i data-lucide="log-out"></i><span>Log out</span>
             </button>
         </div>
@@ -130,29 +176,6 @@
     <div class="alt-sidebar-scrim" data-portal-sidebar-scrim></div>
 
     <div class="alt-shell__main">
-        <header class="alt-topbar">
-            <button type="button" class="alt-icon-btn alt-topbar__menu" data-portal-sidebar-toggle aria-label="Open navigation">
-                <i data-lucide="menu"></i>
-            </button>
-            <div class="alt-topbar__title" id="admin-topbar-title">Dashboard</div>
-            <div class="alt-topbar__actions">
-                <div class="alt-menu-wrap">
-                    <button type="button" class="alt-btn alt-btn--ghost alt-btn--sm" data-portal-menu-trigger="admin-user-menu" aria-label="Account menu">
-                        <span class="alt-avatar alt-avatar--sm" data-admin-initial>AD</span>
-                        <i data-lucide="chevron-down"></i>
-                    </button>
-                    <div class="alt-menu" data-portal-menu="admin-user-menu">
-                        <div class="alt-menu__label">Account</div>
-                        <a class="alt-menu__item" href="#settings"><i data-lucide="settings"></i>Settings</a>
-                        <div class="alt-menu__separator"></div>
-                        <button type="button" class="alt-menu__item alt-menu__item--danger" data-admin-logout>
-                            <i data-lucide="log-out"></i>Log out
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
         <main id="app-content" class="alt-content" role="main"></main>
     </div>
 </div>

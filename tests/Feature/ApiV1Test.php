@@ -222,7 +222,7 @@ class ApiV1Test extends TestCase
         );
     }
 
-    public function test_v1_forgot_password_unknown_phone_returns_404(): void
+    public function test_v1_forgot_password_unknown_phone_returns_generic_success(): void
     {
         Http::fake();
         Mail::fake();
@@ -231,8 +231,8 @@ class ApiV1Test extends TestCase
             'phonenumber' => '0200000000',
         ]);
 
-        $response->assertStatus(404)
-                 ->assertJson(['status' => false]);
+        $response->assertStatus(200)
+                 ->assertJson(['status' => true]);
     }
 
     public function test_v1_protected_route_rejects_missing_token_with_legacy_envelope(): void

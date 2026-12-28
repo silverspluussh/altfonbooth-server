@@ -1,187 +1,397 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
-  <title>Signup | Altfon VOIP Technologies</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account | Altfon Portal</title>
+  <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="alt-portal">
+  <main class="alt-auth">
+    <div class="alt-auth__frame alt-auth__frame--wide">
+      <aside class="alt-auth__aside">
+        <a class="alt-auth__brand" href="index">
+          <img class="alt-auth__logo" src="images/app_logo.png" alt="">
+          <span class="alt-brand__name">Altfon <span>Portal</span></span>
+        </a>
 
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/animate-custom.css">
-  <link rel="stylesheet" href="css/font-awesome.min.css">
-  <link rel="stylesheet" href="css/vendor/component.css">
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet">
-  <style>
-    .signup-container { padding: 100px 0; background: #f9f9f9; }
-    .signup-card { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 5px 25px rgba(0,0,0,0.05); max-width: 600px; margin: 0 auto; }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
-    .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-    .btn-submit { background: #010a4c; color: #fff; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: 700; }
-    .step { display: none; }
-    .step.active { display: block; }
+        <div class="alt-auth__aside-copy">
+          <p class="alt-auth__eyebrow">Altfon Portal</p>
+          <h2 class="alt-auth__aside-title">Start with Altfon in a few steps.</h2>
+          <p class="alt-auth__aside-description">Create your account, verify your phone number and sign in to manage your SIP services.</p>
+        </div>
 
-    .password-wrapper { position: relative; }
-    .password-wrapper .toggle-password {
-        position: absolute;
-        right: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-        color: #6c757d;
-        z-index: 10;
-        font-size: 1.1rem;
-    }
-  </style>
-<link rel="stylesheet" href="css/style.css"></head>
-<body>
-<header class="l-header creative-layout">
-  <div class="sticky">
-    <nav class="top-bar" data-topbar="">
-      <div class="page-section home-page large-1 columns" id="page-content">
-        <ul class="title-area ">
-          <li class="name">
-            <h1><a href="index" rel="home" title="Voip">Altfon</a></h1>
+        <ul class="alt-auth__points">
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="user"></i></span>
+            <div>
+              <strong>Quick account setup</strong>
+              <span>Tell us who you are and create your sign-in details.</span>
+            </div>
+          </li>
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="smartphone"></i></span>
+            <div>
+              <strong>Phone verification</strong>
+              <span>Confirm your number with a one-time 6-digit code.</span>
+            </div>
+          </li>
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="shield"></i></span>
+            <div>
+              <strong>Secure access</strong>
+              <span>Your credentials protect your account and billing details.</span>
+            </div>
           </li>
         </ul>
-      </div>
-    </nav>
-  </div>
-</header>
+      </aside>
 
-<section class="signup-container">
-  <div class="row">
-    <div class="large-12 columns">
-      <div class="signup-card">
-        
-        <!-- Step 1: Account Info -->
-        <div id="signupStep" class="step active">
-            <h2 class="text-center">Create Your Account</h2>
-            <p class="text-center" style="margin-bottom: 30px;">Join Altfon Booth today and start calling.</p>
-            <form id="signupForm">
-                <div class="row">
-                    <div class="large-6 columns">
-                        <div class="form-group">
-                            <label>Full Name</label>
-                            <input type="text" id="fullname" class="form-control" placeholder="John Doe" required>
-                        </div>
-                    </div>
-                    <div class="large-6 columns">
-                        <div class="form-group">
-                            <label>Username</label>
-                            <input type="text" id="username" class="form-control" placeholder="johndoe" required>
-                        </div>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="tel" id="phonenumber" class="form-control" placeholder="0240000000" required>
-                </div>
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="emailaddress" class="form-control" placeholder="john@example.com" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="password" class="form-control" placeholder="Password" required>
-                        <i class="fa fa-eye-slash toggle-password" onclick="togglePassword('password', this)"></i>
-                    </div>
-                </div>
-                <button type="submit" class="btn-submit">SEND VERIFICATION CODE</button>
-            </form>
+      <section class="alt-auth__card">
+        <div class="alt-auth__steps" aria-label="Signup progress">
+          <span class="alt-auth__step is-active" data-signup-step="1" aria-current="step">
+            <span class="alt-auth__step-number">1</span>
+            Account details
+          </span>
+          <span class="alt-auth__step-separator" aria-hidden="true"></span>
+          <span class="alt-auth__step" data-signup-step="2">
+            <span class="alt-auth__step-number">2</span>
+            Verify phone
+          </span>
         </div>
 
-        <!-- Step 2: OTP Verification -->
-        <div id="verifyStep" class="step">
-            <h2 class="text-center">Verify Your Phone</h2>
-            <p class="text-center" style="margin-bottom: 30px;">Enter the 6-digit code sent to your phone.</p>
-            <form id="verifyForm">
-                <div class="form-group">
-                    <input type="text" id="otp" class="form-control" placeholder="000000" style="text-align: center; font-size: 2rem; font-weight: 800;" maxlength="6" required>
+        <div id="signupStep">
+          <div class="alt-auth__card-heading">
+            <span class="alt-auth__eyebrow alt-auth__eyebrow--card">Create your account</span>
+            <h1 class="alt-auth__title" id="signup-title">Join Altfon Booth</h1>
+            <p class="alt-auth__description">Set up your account and verify your phone number to get started.</p>
+          </div>
+
+          <form id="signupForm" class="alt-auth__form" novalidate>
+            <div class="alt-alert alt-alert--danger" id="signup-alert" role="alert" tabindex="-1" hidden>
+              <span class="alt-alert__icon" id="signup-alert-icon"></span>
+              <div class="alt-alert__content">
+                <span class="alt-alert__title" id="signup-alert-title"></span>
+                <span id="signup-alert-message"></span>
+              </div>
+            </div>
+
+            <div class="alt-auth__form-grid">
+              <div class="alt-field">
+                <label class="alt-label" for="fullname">Full name</label>
+                <div class="alt-auth__control">
+                  <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+                  <input class="alt-input alt-auth__input" id="fullname" name="fullname" type="text" placeholder="e.g. Ama Mensah" autocomplete="name" required aria-describedby="fullname-error">
                 </div>
-                <button type="submit" class="btn-submit">VERIFY & ACTIVATE</button>
-            </form>
+                <span class="alt-field__error" id="fullname-error" hidden><span data-field-error-text></span></span>
+              </div>
+
+              <div class="alt-field">
+                <label class="alt-label" for="username">Username</label>
+                <div class="alt-auth__control">
+                  <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="at-sign"></i></span>
+                  <input class="alt-input alt-auth__input" id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="username-error">
+                </div>
+                <span class="alt-field__error" id="username-error" hidden><span data-field-error-text></span></span>
+              </div>
+
+              <div class="alt-field">
+                <label class="alt-label" for="phonenumber">Phone number</label>
+                <div class="alt-auth__control">
+                  <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="phone"></i></span>
+                  <input class="alt-input alt-auth__input" id="phonenumber" name="phonenumber" type="tel" placeholder="e.g. 0240000000" autocomplete="tel" inputmode="tel" required aria-describedby="phonenumber-error">
+                </div>
+                <span class="alt-field__error" id="phonenumber-error" hidden><span data-field-error-text></span></span>
+              </div>
+
+              <div class="alt-field">
+                <label class="alt-label" for="emailaddress">Email address</label>
+                <div class="alt-auth__control">
+                  <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+                  <input class="alt-input alt-auth__input" id="emailaddress" name="emailaddress" type="email" placeholder="name@example.com" autocomplete="email" required aria-describedby="emailaddress-error">
+                </div>
+                <span class="alt-field__error" id="emailaddress-error" hidden><span data-field-error-text></span></span>
+              </div>
+
+              <div class="alt-field alt-field--full">
+                <label class="alt-label" for="password">Password</label>
+                <div class="alt-auth__control alt-password-field">
+                  <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+                  <input class="alt-input alt-auth__input" id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required aria-describedby="password-error">
+                  <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="password">
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <span class="alt-field__error" id="password-error" hidden><span data-field-error-text></span></span>
+              </div>
+            </div>
+
+            <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block alt-auth__submit">
+              <span>Send verification code</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </form>
         </div>
 
-        <p class="text-center" style="margin-top: 20px;">
-            Already have an account? <a href="login" style="color: #010a4c; font-weight: 700;">Login Here</a>
-        </p>
-      </div>
+        <div id="verifyStep" hidden>
+          <div class="alt-auth__card-heading">
+            <span class="alt-auth__eyebrow alt-auth__eyebrow--card">Phone verification</span>
+            <h1 class="alt-auth__title" id="verify-title">Verify your phone</h1>
+            <p class="alt-auth__description">Enter the 6-digit code sent to <strong id="verifyPhoneTarget">your phone number</strong>.</p>
+          </div>
+
+          <form id="verifyForm" class="alt-auth__form" novalidate>
+            <div class="alt-alert alt-alert--danger" id="verify-alert" role="alert" tabindex="-1" hidden>
+              <span class="alt-alert__icon" id="verify-alert-icon"></span>
+              <div class="alt-alert__content">
+                <span class="alt-alert__title" id="verify-alert-title"></span>
+                <span id="verify-alert-message"></span>
+              </div>
+            </div>
+
+            <div class="alt-field">
+              <label class="alt-label" for="otp">Verification code</label>
+              <input class="alt-input alt-auth__input alt-auth__otp" id="otp" name="otp" type="text" placeholder="000000" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" required aria-describedby="otp-error">
+              <span class="alt-field__error" id="otp-error" hidden><span data-field-error-text></span></span>
+            </div>
+
+            <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block alt-auth__submit">
+              <span>Verify &amp; activate</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <button type="button" class="alt-btn alt-btn--ghost alt-btn--block alt-auth__back" id="backToSignup">
+              <i data-lucide="arrow-left"></i>
+              <span>Change account details</span>
+            </button>
+          </form>
+        </div>
+
+        <p class="alt-auth__footer">Already have an account? <a href="login">Log in</a></p>
+      </section>
     </div>
-  </div>
-</section>
+  </main>
 
-<script src="js/jquery.js"></script>
-<script src="js/session.js"></script>
-<script src="js/altfon.js"></script>
-<script>
-    function togglePassword(id, icon) {
-        const input = document.getElementById(id);
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-        } else {
-            input.type = 'password';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+  <script src="js/session.js"></script>
+  <script src="js/altfon.js"></script>
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/portal.js"></script>
+  <script>
+    const signupStep = document.getElementById('signupStep');
+    const verifyStep = document.getElementById('verifyStep');
+    const signupForm = document.getElementById('signupForm');
+    const verifyForm = document.getElementById('verifyForm');
+    const backToSignup = document.getElementById('backToSignup');
+    const otpInput = document.getElementById('otp');
+    const otpError = document.getElementById('otp-error');
+    let userData = {};
+    let signupSubmitting = false;
+    let verifySubmitting = false;
+
+    const fields = {
+      fullname: {
+        input: document.getElementById('fullname'),
+        error: document.getElementById('fullname-error'),
+        validate: (value) => value.trim() ? '' : 'Enter your full name.'
+      },
+      username: {
+        input: document.getElementById('username'),
+        error: document.getElementById('username-error'),
+        validate: (value) => value.trim() ? '' : 'Choose a username.'
+      },
+      phonenumber: {
+        input: document.getElementById('phonenumber'),
+        error: document.getElementById('phonenumber-error'),
+        validate: (value) => value.trim() ? '' : 'Enter your phone number.'
+      },
+      emailaddress: {
+        input: document.getElementById('emailaddress'),
+        error: document.getElementById('emailaddress-error'),
+        validate: (value) => {
+          if (!value.trim()) return 'Enter your email address.';
+          return /^\S+@\S+\.\S+$/.test(value.trim()) ? '' : 'Enter a valid email address.';
         }
+      },
+      password: {
+        input: document.getElementById('password'),
+        error: document.getElementById('password-error'),
+        validate: (value) => {
+          if (!value) return 'Create a password.';
+          return value.length >= 8 ? '' : 'Use at least 8 characters.';
+        }
+      }
+    };
+
+    const alerts = {
+      signup: {
+        box: document.getElementById('signup-alert'),
+        icon: document.getElementById('signup-alert-icon'),
+        title: document.getElementById('signup-alert-title'),
+        message: document.getElementById('signup-alert-message')
+      },
+      verify: {
+        box: document.getElementById('verify-alert'),
+        icon: document.getElementById('verify-alert-icon'),
+        title: document.getElementById('verify-alert-title'),
+        message: document.getElementById('verify-alert-message')
+      }
+    };
+
+    function showAlert(key, message, tone, title) {
+      const parts = alerts[key];
+      const resolvedTone = tone || 'danger';
+      const titles = { danger: 'Something went wrong', warning: 'Please check your details', success: 'Done', info: 'Notice' };
+      const icons = { danger: 'circle-x', warning: 'triangle-alert', success: 'circle-check', info: 'info' };
+      parts.box.className = `alt-alert alt-alert--${resolvedTone}`;
+      parts.box.hidden = false;
+      parts.title.textContent = title || titles[resolvedTone] || 'Notice';
+      parts.message.textContent = message;
+      parts.icon.innerHTML = `<i data-lucide="${icons[resolvedTone] || 'info'}"></i>`;
+      Portal.refreshIcons();
     }
 
-    let userData = {};
-    document.getElementById('signupForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = e.target.querySelector('button');
-        btn.disabled = true;
-        btn.innerText = 'SENDING OTP...';
+    function hideAlert(key) {
+      alerts[key].box.hidden = true;
+    }
 
-        userData = {
-            fullname: document.getElementById('fullname').value,
-            username: document.getElementById('username').value,
-            phonenumber: document.getElementById('phonenumber').value,
-            emailaddress: document.getElementById('emailaddress').value,
-            password: document.getElementById('password').value,
-        };
+    function applyFieldError(field, message) {
+      Portal.setFieldError(field.input, field.error, message);
+    }
 
-        try {
-            await apiRequest('/signup', {
-                method: 'POST',
-                auth: false,
-                retryOnUnauthorized: false,
-                body: JSON.stringify(userData)
-            });
-            UI.showToast('OTP sent successfully!');
-            document.getElementById('signupStep').classList.remove('active');
-            document.getElementById('verifyStep').classList.add('active');
-        } catch (error) {
-            UI.showToast(error.message, 'error');
-            btn.disabled = false;
-            btn.innerText = 'SEND VERIFICATION CODE';
-        }
+    function validateField(field) {
+      const message = field.validate(field.input.value);
+      applyFieldError(field, message);
+      return !message;
+    }
+
+    Object.values(fields).forEach((field) => {
+      field.input.addEventListener('blur', () => validateField(field));
+      field.input.addEventListener('input', () => {
+        hideAlert('signup');
+        if (field.input.getAttribute('aria-invalid') === 'true') validateField(field);
+      });
     });
 
-    document.getElementById('verifyForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = e.target.querySelector('button');
-        btn.disabled = true;
-        btn.innerText = 'VERIFYING...';
+    function validateOtp() {
+      const value = otpInput.value.trim();
+      if (!/^\d{6}$/.test(value)) {
+        Portal.setFieldError(otpInput, otpError, 'Enter the 6-digit verification code.');
+        return false;
+      }
+      Portal.setFieldError(otpInput, otpError, '');
+      return true;
+    }
 
-        try {
-            await apiRequest('/verify', {
-                method: 'POST',
-                auth: false,
-                retryOnUnauthorized: false,
-                body: JSON.stringify({ phonenumber: userData.phonenumber, otp: document.getElementById('otp').value })
-            });
-            UI.showToast('Account verified! Please login.');
-            setTimeout(() => { window.location.href = 'login'; }, 1500);
-        } catch (error) {
-            UI.showToast(error.message, 'error');
-            btn.disabled = false;
-            btn.innerText = 'VERIFY & ACTIVATE';
-        }
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+      hideAlert('verify');
+      if (otpInput.getAttribute('aria-invalid') === 'true') validateOtp();
     });
-</script>
+    otpInput.addEventListener('blur', validateOtp);
+
+    function updateSteps(stepNumber) {
+      document.querySelectorAll('[data-signup-step]').forEach((step) => {
+        const number = Number(step.dataset.signupStep);
+        step.classList.toggle('is-done', number < stepNumber);
+        step.classList.toggle('is-active', number === stepNumber);
+        if (number === stepNumber) {
+          step.setAttribute('aria-current', 'step');
+        } else {
+          step.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    signupForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (signupSubmitting) return;
+
+      hideAlert('signup');
+      const invalid = Object.values(fields).filter((field) => !validateField(field));
+      if (invalid.length) {
+        invalid[0].input.focus();
+        return;
+      }
+
+      signupSubmitting = true;
+      const submitButton = signupForm.querySelector('button[type="submit"]');
+      Portal.setButtonLoading(submitButton, true, 'Sending code…');
+
+      userData = {
+        fullname: fields.fullname.input.value.trim(),
+        username: fields.username.input.value.trim(),
+        phonenumber: fields.phonenumber.input.value.trim(),
+        emailaddress: fields.emailaddress.input.value.trim(),
+        password: fields.password.input.value
+      };
+
+      try {
+        await apiRequest('/signup', {
+          method: 'POST',
+          auth: false,
+          retryOnUnauthorized: false,
+          body: JSON.stringify(userData)
+        });
+
+        signupStep.hidden = true;
+        verifyStep.hidden = false;
+        updateSteps(2);
+        document.getElementById('verifyPhoneTarget').textContent = userData.phonenumber;
+        hideAlert('verify');
+        otpInput.value = '';
+        Portal.setFieldError(otpInput, otpError, '');
+        Portal.toast('Verification code sent.', { type: 'success', title: 'Code sent' });
+        window.requestAnimationFrame(() => otpInput.focus());
+      } catch (error) {
+        showAlert('signup', error?.message || 'Could not send the verification code. Try again.', 'danger', 'Could not create account');
+      } finally {
+        signupSubmitting = false;
+        Portal.setButtonLoading(submitButton, false);
+      }
+    });
+
+    verifyForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (verifySubmitting) return;
+
+      hideAlert('verify');
+      if (!validateOtp()) {
+        otpInput.focus();
+        return;
+      }
+
+      verifySubmitting = true;
+      let redirecting = false;
+      const submitButton = verifyForm.querySelector('button[type="submit"]');
+      Portal.setButtonLoading(submitButton, true, 'Verifying…');
+
+      try {
+        await apiRequest('/verify', {
+          method: 'POST',
+          auth: false,
+          retryOnUnauthorized: false,
+          body: JSON.stringify({
+            phonenumber: userData.phonenumber,
+            otp: otpInput.value
+          })
+        });
+        showAlert('verify', 'Account verified. Redirecting to sign in…', 'success', 'Account verified');
+        redirecting = true;
+        window.setTimeout(() => { window.location.href = 'login'; }, 1400);
+      } catch (error) {
+        showAlert('verify', error?.message || 'Could not verify the code. Try again.', 'danger', 'Verification failed');
+      } finally {
+        verifySubmitting = false;
+        if (!redirecting) Portal.setButtonLoading(submitButton, false);
+      }
+    });
+
+    backToSignup.addEventListener('click', () => {
+      verifyStep.hidden = true;
+      signupStep.hidden = false;
+      updateSteps(1);
+      hideAlert('verify');
+      fields.fullname.input.focus();
+    });
+  </script>
 </body>
 </html>

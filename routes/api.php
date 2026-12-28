@@ -79,6 +79,8 @@ Route::get('/payments/config', [SubscribersController::class, 'getPaymentConfig'
 Route::prefix('admin')->group(function () {
     Route::middleware('throttle:5,1')->group(function () {
         Route::post('/login', [AdminController::class, 'login']);
+        Route::post('/password/request', [AdminController::class, 'requestPasswordReset']);
+        Route::post('/password/reset', [AdminController::class, 'resetPassword']);
     });
 
     Route::middleware('throttle:60,1')->group(function () {

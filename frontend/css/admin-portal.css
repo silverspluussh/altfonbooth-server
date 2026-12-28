@@ -1,13 +1,3 @@
-.alt-portal .alt-icon-btn--success:hover {
-  background: var(--alt-success-soft);
-  color: var(--alt-success-soft-foreground);
-}
-
-.alt-portal .alt-icon-btn--warning:hover {
-  background: var(--alt-warning-soft);
-  color: var(--alt-warning-soft-foreground);
-}
-
 .alt-portal .admin-profile-summary {
   display: flex;
   flex-direction: column;

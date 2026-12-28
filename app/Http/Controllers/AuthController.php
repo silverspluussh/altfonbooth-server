@@ -8,6 +8,7 @@ use App\Models\SubscriberChannelModel;
 use App\Models\SubscribersModel;
 use App\Models\SubscribersTempModel;
 use App\Services\ChannelSetupTokenService;
+use App\Services\PasswordResetService;
 use App\Services\SubscriberChannelService;
 use App\Support\Msisdn;
 use Carbon\Carbon;
@@ -410,79 +411,79 @@ class AuthController extends Controller
     public function requestPasswordReset(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'phonenumber' => 'required_without:emailaddress,email|string|max:20',
-            'emailaddress' => 'required_without:phonenumber|nullable|email|max:180',
-            'email' => 'required_without:phonenumber|nullable|email|max:180',
+            'phonenumber' => 'nullable|string|max:20',
+            'emailaddress' => 'nullable|email|max:180',
+            'email' => 'nullable|email|max:180',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => false, 'message' => 'Phone number required'], 400);
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first() ?: 'Phone number or email required',
+            ], 400);
         }
 
-        $subscriber = null;
+        $phone = trim((string) $request->input('phonenumber', ''));
+        $email = trim((string) ($request->input('email') ?? $request->input('emailaddress') ?? ''));
 
-        if ($request->filled('phonenumber')) {
-            $subscriber = SubscribersModel::whereIn(
-                'phonenumber',
-                Msisdn::storageCandidates($request->phonenumber)
-            )->first();
-        } else {
-            $email = $request->input('email') ?? $request->input('emailaddress');
-            $subscriber = SubscribersModel::where('emailaddress', $email)->first();
+        if ($phone === '' && $email === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Phone number or email required',
+            ], 400);
         }
 
-        if (!$subscriber) {
-            return response()->json(['status' => false, 'message' => 'Account not found'], 404);
-        }
+        $resets = app(PasswordResetService::class);
+        $subscriber = $phone !== ''
+            ? $resets->subscriberByPhone($phone)
+            : $resets->subscriberByEmail($email);
 
-        $token = sprintf('%06d', random_int(0, 999999));
-        $subscriber->update([
-            'password_reset_token' => $token,
-            'password_reset_expiration' => Carbon::now()->addHour(),
-        ]);
-
-        queue_otp_sms($subscriber->phonenumber, "Your password reset code: $token");
-        if ($subscriber->emailaddress) {
-            send_email_otp($subscriber->emailaddress, "Your password reset code is: $token");
+        if ($subscriber) {
+            $token = $resets->issue($subscriber);
+            $resets->sendSubscriberCode($subscriber, $token);
         }
 
         return response()->json([
             'status' => true,
-            'message' => 'Password reset code sent to your email/phone'
+            'message' => 'If an account matches those details, a reset code has been sent to the registered phone number and email.',
         ]);
     }
 
     public function resetPassword(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'token' => 'required|string',
+            'token' => ['required', 'string', 'regex:/^\d{6}$/'],
             'password' => 'required|string|min:8',
             'confirm_password' => 'sometimes|string|same:password',
+            'identifier' => 'sometimes|nullable|string|max:180',
         ]);
 
         if ($validator->fails()) {
-            return response()->json(['status' => false, 'message' => 'Token and password required'], 400);
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first() ?: 'Invalid or expired reset code.',
+            ], 400);
         }
 
-        $subscriber = SubscribersModel::where('password_reset_token', $request->token)->first();
+        $resets = app(PasswordResetService::class);
+        $identifier = trim((string) $request->input('identifier', ''));
 
-        if (!$subscriber) {
-            return response()->json(['status' => false, 'message' => 'Invalid token'], 404);
+        $subscriber = $identifier !== ''
+            ? $resets->subscriberByIdentifier($identifier)
+            : $resets->findSubscriberByToken((string) $request->token);
+
+        if (!$subscriber || !$resets->validate($subscriber, (string) $request->token)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid or expired reset code.',
+            ], 400);
         }
 
-        if (Carbon::parse($subscriber->password_reset_expiration)->isPast()) {
-            return response()->json(['status' => false, 'message' => 'Token expired'], 400);
-        }
-
-        $subscriber->update([
-            'password' => Hash::make($request->password),
-            'password_reset_token' => null,
-            'password_reset_expiration' => null,
-        ]);
+        $resets->complete($subscriber, (string) $request->password);
 
         return response()->json([
             'status' => true,
-            'message' => 'Password reset successfully'
+            'message' => 'Password reset successfully',
         ]);
     }
 

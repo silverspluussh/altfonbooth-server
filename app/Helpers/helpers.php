@@ -42,10 +42,10 @@ if (!function_exists('send_sms_mnotify')) {
 
 if (!function_exists('send_email_otp')) {
 
-    function send_email_otp($email, $otp)
+    function send_email_otp($email, $otp, $purpose = 'verification', $expiresInMinutes = 10)
     {
         try {
-            \Illuminate\Support\Facades\Mail::to($email)->queue(new \App\Mail\OtpMail($otp));
+            \Illuminate\Support\Facades\Mail::to($email)->queue(new \App\Mail\OtpMail($otp, $purpose, $expiresInMinutes));
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Email sending failed: ' . $e->getMessage());
         }

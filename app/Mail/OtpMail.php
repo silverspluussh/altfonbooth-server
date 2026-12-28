@@ -12,10 +12,14 @@ class OtpMail extends Mailable
     use Queueable, SerializesModels;
 
     public $otp;
+    public $purpose;
+    public $expiresInMinutes;
 
-    public function __construct($otp)
+    public function __construct($otp, $purpose = 'verification', $expiresInMinutes = 10)
     {
         $this->otp = $otp;
+        $this->purpose = $purpose;
+        $this->expiresInMinutes = $expiresInMinutes;
 
         $this->onQueue('mail');
     }
@@ -23,7 +27,9 @@ class OtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Your OTP Code',
+            subject: $this->purpose === 'password_reset'
+                ? 'Reset your Altfon password'
+                : 'Your OTP Code',
         );
     }
 

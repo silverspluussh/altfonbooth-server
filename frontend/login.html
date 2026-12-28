@@ -9,50 +9,93 @@
 </head>
 <body class="alt-portal">
   <main class="alt-auth">
-    <section class="alt-auth__card" aria-labelledby="login-title">
-      <a class="alt-auth__brand" href="index">
-        <span class="alt-brand__mark">A</span>
-        <span class="alt-brand__name">Altfon <span>Portal</span></span>
-      </a>
+    <div class="alt-auth__frame">
+      <aside class="alt-auth__aside">
+        <a class="alt-auth__brand" href="index">
+          <img class="alt-auth__logo" src="images/app_logo.png" alt="">
+          <span class="alt-brand__name">Altfon <span>Portal</span></span>
+        </a>
 
-      <h1 class="alt-auth__title" id="login-title">Log in to your account</h1>
-      <p class="alt-auth__description">Enter your credentials to access the Altfon Booth dashboard.</p>
+        <div class="alt-auth__aside-copy">
+          <p class="alt-auth__eyebrow">Altfon Portal</p>
+          <h2 class="alt-auth__aside-title">Your Altfon number, in one place.</h2>
+          <p class="alt-auth__aside-description">Manage SIP accounts, destinations and prepaid credits from one secure portal.</p>
+        </div>
 
-      <form id="loginForm" class="alt-auth__form" novalidate>
-        <div class="alt-alert alt-alert--danger" id="auth-alert" role="alert" tabindex="-1" hidden>
-          <span class="alt-alert__icon" id="auth-alert-icon"></span>
-          <div class="alt-alert__content">
-            <span class="alt-alert__title" id="auth-alert-title"></span>
-            <span id="auth-alert-message"></span>
+        <ul class="alt-auth__points">
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="phone"></i></span>
+            <div>
+              <strong>SIP account control</strong>
+              <span>Check balances, create accounts and review status.</span>
+            </div>
+          </li>
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="map-pin"></i></span>
+            <div>
+              <strong>Routing made simple</strong>
+              <span>Add and review destination numbers for your lines.</span>
+            </div>
+          </li>
+          <li>
+            <span class="alt-auth__point-icon"><i data-lucide="credit-card"></i></span>
+            <div>
+              <strong>Prepaid credits</strong>
+              <span>Top up securely and follow every transaction.</span>
+            </div>
+          </li>
+        </ul>
+      </aside>
+
+      <section class="alt-auth__card" aria-labelledby="login-title">
+        <div class="alt-auth__card-heading">
+          <span class="alt-auth__eyebrow alt-auth__eyebrow--card">Secure sign in</span>
+          <h1 class="alt-auth__title" id="login-title">Welcome back</h1>
+          <p class="alt-auth__description">Enter your credentials to access the Altfon Booth dashboard.</p>
+        </div>
+
+        <form id="loginForm" class="alt-auth__form" novalidate>
+          <div class="alt-alert alt-alert--danger" id="auth-alert" role="alert" tabindex="-1" hidden>
+            <span class="alt-alert__icon" id="auth-alert-icon"></span>
+            <div class="alt-alert__content">
+              <span class="alt-alert__title" id="auth-alert-title"></span>
+              <span id="auth-alert-message"></span>
+            </div>
           </div>
-        </div>
 
-        <div class="alt-field">
-          <label class="alt-label" for="identifier">Username or email</label>
-          <input class="alt-input" id="identifier" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="identifier-error" autofocus>
-          <span class="alt-field__error" id="identifier-error" hidden>
-            <i data-lucide="circle-x"></i><span data-field-error-text></span>
-          </span>
-        </div>
-
-        <div class="alt-field">
-          <label class="alt-label" for="password">Password</label>
-          <div class="alt-password-field">
-            <input class="alt-input" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
-            <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="password">
-              <i data-lucide="eye"></i>
-            </button>
+          <div class="alt-field">
+            <label class="alt-label" for="identifier">Username or email</label>
+            <div class="alt-auth__control">
+              <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+              <input class="alt-input alt-auth__input" id="identifier" name="username" type="text" placeholder="Enter username or email" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="identifier-error" autofocus>
+            </div>
+            <span class="alt-field__error" id="identifier-error" hidden><span data-field-error-text></span></span>
           </div>
-          <span class="alt-field__error" id="password-error" hidden>
-            <i data-lucide="circle-x"></i><span data-field-error-text></span>
-          </span>
-        </div>
 
-        <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block">Log in</button>
-      </form>
+          <div class="alt-field">
+            <div class="alt-auth__label-row">
+              <label class="alt-label" for="password">Password</label>
+              <a class="alt-auth__forgot" href="forgot-password">Forgot password?</a>
+            </div>
+            <div class="alt-auth__control alt-password-field">
+              <span class="alt-auth__control-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+              <input class="alt-input alt-auth__input" id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required aria-describedby="password-error">
+              <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="password">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <span class="alt-field__error" id="password-error" hidden><span data-field-error-text></span></span>
+          </div>
 
-      <p class="alt-auth__footer">Don't have an account? <a href="signup">Sign up</a></p>
-    </section>
+          <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block alt-auth__submit">
+            <span>Log in</span>
+            <i data-lucide="arrow-right"></i>
+          </button>
+        </form>
+
+        <p class="alt-auth__footer">Don't have an account? <a href="signup">Create one</a></p>
+      </section>
+    </div>
   </main>
 
   <script src="js/session.js"></script>

@@ -65,7 +65,7 @@
             <div class="alt-sidebar__user-meta">Subscriber</div>
           </div>
         </div>
-        <button type="button" class="alt-nav__item alt-nav__item--button" data-user-logout>
+        <button type="button" class="alt-nav__item alt-nav__item--button alt-nav__item--danger" data-user-logout>
           <i data-lucide="log-out"></i><span>Log out</span>
         </button>
       </div>
@@ -74,40 +74,18 @@
     <div class="alt-sidebar-scrim" data-portal-sidebar-scrim></div>
 
     <div class="alt-shell__main">
-      <header class="alt-topbar">
-        <button type="button" class="alt-icon-btn alt-topbar__menu" data-portal-sidebar-toggle aria-label="Open navigation">
-          <i data-lucide="menu"></i>
-        </button>
-        <div class="alt-topbar__title" id="user-topbar-title">Overview</div>
-        <div class="alt-topbar__actions">
-          <div class="alt-menu-wrap">
-            <button type="button" class="alt-btn alt-btn--ghost alt-btn--sm" data-portal-menu-trigger="user-menu" aria-label="Account menu">
-              <span class="alt-avatar alt-avatar--sm" data-user-initial>U</span>
-              <i data-lucide="chevron-down"></i>
-            </button>
-            <div class="alt-menu" data-portal-menu="user-menu">
-              <div class="alt-menu__label">Account</div>
-              <a class="alt-menu__item" href="#overview"><i data-lucide="layout-dashboard"></i>Overview</a>
-              <a class="alt-menu__item" href="#sip-accounts"><i data-lucide="phone"></i>SIP accounts</a>
-              <a class="alt-menu__item" href="#destinations"><i data-lucide="map-pin"></i>Destinations</a>
-              <a class="alt-menu__item" href="#billing"><i data-lucide="credit-card"></i>Billing</a>
-              <a class="alt-menu__item" href="#settings"><i data-lucide="settings"></i>Account settings</a>
-              <div class="alt-menu__separator"></div>
-              <button type="button" class="alt-menu__item alt-menu__item--danger" data-user-logout>
-                <i data-lucide="log-out"></i>Log out
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
       <main class="alt-content" id="user-content">
 
         <section class="alt-page" id="user-overview" data-user-view="overview">
           <div class="alt-page__header">
             <div class="alt-page__heading">
               <div class="alt-breadcrumbs"><span>Portal</span><i data-lucide="chevron-right"></i><span>Overview</span></div>
-              <h1 class="alt-page__title">Overview</h1>
+              <div class="alt-page__title-row">
+                <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <h1 class="alt-page__title">Overview</h1>
+              </div>
               <p class="alt-page__description" id="overview-context">Here is what is happening with your phone numbers.</p>
             </div>
             <div class="alt-page__actions">
@@ -198,7 +176,12 @@
           <div class="alt-page__header">
             <div class="alt-page__heading">
               <div class="alt-breadcrumbs"><a href="#overview">Portal</a><i data-lucide="chevron-right"></i><span>SIP accounts</span></div>
-              <h1 class="alt-page__title">SIP accounts</h1>
+              <div class="alt-page__title-row">
+                <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <h1 class="alt-page__title">SIP accounts</h1>
+              </div>
               <p class="alt-page__description">Create accounts, check balances and manage the numbers that receive your calls.</p>
             </div>
             <div class="alt-page__actions">
@@ -219,7 +202,12 @@
           <div class="alt-page__header">
             <div class="alt-page__heading">
               <div class="alt-breadcrumbs"><a href="#overview">Portal</a><i data-lucide="chevron-right"></i><span>Destinations</span></div>
-              <h1 class="alt-page__title">Destinations</h1>
+              <div class="alt-page__title-row">
+                <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <h1 class="alt-page__title">Destinations</h1>
+              </div>
               <p class="alt-page__description">Route incoming numbers to your SIP accounts.</p>
             </div>
             <div class="alt-page__actions">
@@ -251,7 +239,12 @@
           <div class="alt-page__header">
             <div class="alt-page__heading">
               <div class="alt-breadcrumbs"><a href="#overview">Portal</a><i data-lucide="chevron-right"></i><span>Billing</span></div>
-              <h1 class="alt-page__title">Billing</h1>
+              <div class="alt-page__title-row">
+                <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <h1 class="alt-page__title">Billing</h1>
+              </div>
               <p class="alt-page__description">Review prepaid top-ups and payments that are still being confirmed.</p>
             </div>
             <div class="alt-page__actions">
@@ -304,7 +297,12 @@
           <div class="alt-page__header">
             <div class="alt-page__heading">
               <div class="alt-breadcrumbs"><a href="#overview">Portal</a><i data-lucide="chevron-right"></i><span>Account settings</span></div>
-              <h1 class="alt-page__title">Account settings</h1>
+              <div class="alt-page__title-row">
+                <button type="button" class="alt-icon-btn alt-page__nav-toggle" data-portal-sidebar-toggle aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <h1 class="alt-page__title">Account settings</h1>
+              </div>
               <p class="alt-page__description">Update the profile details used for your Altfon account.</p>
             </div>
           </div>
@@ -318,31 +316,33 @@
             <button type="button" class="alt-btn alt-btn--outline alt-btn--sm alt-alert__action" data-action="retry-profile">Retry</button>
           </div>
 
-          <div class="alt-grid alt-grid--split">
-            <section class="alt-card alt-card--pad-lg">
+          <section class="alt-card alt-card--pad-lg user-settings-card">
+            <div class="user-settings-header">
               <div class="user-profile-summary">
                 <span class="alt-avatar" data-user-initial>U</span>
                 <div class="user-profile-meta">
                   <h2 class="alt-card__title" data-user-name>Subscriber</h2>
                   <p class="user-profile-email" data-user-email></p>
                 </div>
-                <span class="alt-badge alt-badge--brand">Subscriber</span>
               </div>
-            </section>
+              <span class="alt-badge alt-badge--brand">Subscriber</span>
+            </div>
 
-            <section class="alt-card alt-card--pad-lg">
-              <div class="alt-card__heading">
-                <h2 class="alt-card__title">Profile details</h2>
-                <p class="alt-card__description">Use the email address linked to your Altfon account. Leave the password blank to keep your current one.</p>
-              </div>
-              <form id="profileForm" class="alt-stack user-settings-form">
-                <div class="alt-alert alt-alert--danger" id="settings-form-error" role="alert" hidden>
-                  <span class="alt-alert__icon"><i data-lucide="circle-x"></i></span>
-                  <div class="alt-alert__content">
-                    <span class="alt-alert__title">Could not save your changes</span>
-                    <span id="settings-form-error-message"></span>
-                  </div>
+            <div class="alt-card__heading user-settings-heading">
+              <h2 class="alt-card__title">Profile details</h2>
+              <p class="alt-card__description">Use the email address linked to your Altfon account. Leave the password blank to keep your current one.</p>
+            </div>
+
+            <form id="profileForm" class="alt-stack user-settings-form">
+              <div class="alt-alert alt-alert--danger" id="settings-form-error" role="alert" hidden>
+                <span class="alt-alert__icon"><i data-lucide="circle-x"></i></span>
+                <div class="alt-alert__content">
+                  <span class="alt-alert__title">Could not save your changes</span>
+                  <span id="settings-form-error-message"></span>
                 </div>
+              </div>
+
+              <div class="user-settings-grid">
                 <div class="alt-field">
                   <label class="alt-label" for="settingsFullname">Full name <span class="alt-required" aria-hidden="true">*</span></label>
                   <input type="text" id="settingsFullname" name="fullname" class="alt-input" required autocomplete="name">
@@ -351,17 +351,18 @@
                   <label class="alt-label" for="settingsEmail">Email address <span class="alt-required" aria-hidden="true">*</span></label>
                   <input type="email" id="settingsEmail" name="emailaddress" class="alt-input" required autocomplete="email">
                 </div>
-                <div class="alt-field">
+                <div class="alt-field alt-field--full">
                   <label class="alt-label" for="settingsPassword">New password <span class="alt-label__optional">(optional)</span></label>
                   <input type="password" id="settingsPassword" name="password" class="alt-input" placeholder="Leave blank to keep current password" autocomplete="new-password">
                 </div>
-                <div class="alt-btn-group">
-                  <button type="submit" class="alt-btn alt-btn--primary">Save profile changes</button>
-                  <a class="alt-btn alt-btn--outline" href="#overview">Cancel</a>
-                </div>
-              </form>
-            </section>
-          </div>
+              </div>
+
+              <div class="user-settings-actions">
+                <a class="alt-btn alt-btn--outline" href="#overview">Cancel</a>
+                <button type="submit" class="alt-btn alt-btn--primary">Save profile changes</button>
+              </div>
+            </form>
+          </section>
         </section>
       </main>
     </div>

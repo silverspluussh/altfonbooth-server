@@ -23,13 +23,15 @@ class SubscribersModel extends Authenticatable implements JWTSubject
         'switch_status',
         'billing_acc_status',
         'password_reset_token',
-        'password_reset_expiration'
+        'password_reset_expiration',
+        'password_reset_attempts'
     ];
 
     protected $hidden = [
         'password',
         'password_reset_token',
         'password_reset_expiration',
+        'password_reset_attempts',
     ];
 
     protected $casts = [

@@ -301,7 +301,7 @@
     return new Promise((resolve) => {
       const previousFocus = document.activeElement;
       const dialog = document.createElement('dialog');
-      dialog.className = 'alt-dialog alt-dialog--sm';
+      dialog.className = 'alt-dialog alt-dialog--sm alt-dialog--confirm';
       dialog.setAttribute('aria-labelledby', titleId);
       dialog.setAttribute('aria-describedby', descriptionId);
       dialog.innerHTML = `
@@ -366,6 +366,9 @@
     dialog.className = isDrawer
       ? `alt-drawer alt-drawer--${settings.size || 'md'}`
       : `alt-dialog alt-dialog--${settings.size || 'md'}`;
+    if (settings.className) {
+      dialog.className = `${dialog.className} ${settings.className}`;
+    }
     if (settings.id) {
       dialog.id = settings.id;
     }
@@ -614,16 +617,19 @@
         shell.appendChild(scrim);
       }
 
-      const triggers = Array.from(document.querySelectorAll('[data-portal-sidebar-toggle]'));
+      const getTriggers = () => Array.from(shell.querySelectorAll('[data-portal-sidebar-toggle]'));
+      const setTriggersExpanded = (expanded) => {
+        getTriggers().forEach((trigger) => {
+          trigger.setAttribute('aria-controls', sidebar.id);
+          trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
+      };
       const closeButtons = Array.from(sidebar.querySelectorAll('[data-portal-sidebar-close]'));
       const collapseButton = shell.querySelector('[data-portal-collapse]');
       const mediaQuery = window.matchMedia(MOBILE_QUERY);
       let lastTrigger = null;
 
-      triggers.forEach((trigger) => {
-        trigger.setAttribute('aria-controls', sidebar.id);
-        trigger.setAttribute('aria-expanded', 'false');
-      });
+      setTriggersExpanded(false);
 
       const isMobile = () => mediaQuery.matches;
       const isOpen = () => sidebar.classList.contains('is-open');
@@ -638,7 +644,7 @@
         sidebar.classList.add('is-open');
         scrim.classList.add('is-open');
         document.body.classList.add('is-sidebar-open');
-        triggers.forEach((item) => item.setAttribute('aria-expanded', 'true'));
+        setTriggersExpanded(true);
         window.requestAnimationFrame(focusFirstInSidebar);
       };
 
@@ -647,20 +653,20 @@
         sidebar.classList.remove('is-open');
         scrim.classList.remove('is-open');
         document.body.classList.remove('is-sidebar-open');
-        triggers.forEach((item) => item.setAttribute('aria-expanded', 'false'));
+        setTriggersExpanded(false);
         if (restoreFocus && lastTrigger && document.contains(lastTrigger)) {
           lastTrigger.focus({ preventScroll: true });
         }
       };
 
-      triggers.forEach((trigger) => {
-        trigger.addEventListener('click', () => {
-          if (isOpen()) {
-            closeSidebar(true);
-          } else {
-            openSidebar(trigger);
-          }
-        });
+      shell.addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-portal-sidebar-toggle]');
+        if (!trigger || !shell.contains(trigger)) return;
+        if (isOpen()) {
+          closeSidebar(true);
+        } else {
+          openSidebar(trigger);
+        }
       });
 
       closeButtons.forEach((button) => {

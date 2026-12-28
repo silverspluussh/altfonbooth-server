@@ -14,6 +14,7 @@ use App\Models\SubscriberChannelModel;
 use App\Models\SubscriberDestModel;
 use App\Models\PrepaidCredit;
 use App\Services\BoothApiService;
+use App\Services\PasswordResetService;
 use App\Services\PrepaidCreditService;
 use App\Services\SubscriberChannelService;
 use App\Support\Msisdn;
@@ -727,6 +728,70 @@ class AdminController extends Controller
                 'recent_subscribers' => SubscriberResource::collection($recentSubscribers),
                 'recent_transactions' => $recentTransactions,
             ],
+        ]);
+    }
+
+    public function requestPasswordReset(Request $request): JsonResponse
+    {
+        $identifier = trim((string) (
+            $request->input('identifier')
+            ?? $request->input('email')
+            ?? $request->input('username')
+            ?? ''
+        ));
+
+        if ($identifier === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Username or email required',
+            ], 400);
+        }
+
+        $resets = app(PasswordResetService::class);
+        $admin = $resets->adminByIdentifier($identifier);
+
+        if ($admin) {
+            $token = $resets->issue($admin);
+            $resets->sendAdminCode($admin, $token);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'If an admin account matches those details, a reset code has been sent to the registered email.',
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'identifier' => 'required|string|max:180',
+            'token' => ['required', 'string', 'regex:/^\d{6}$/'],
+            'password' => 'required|string|min:8',
+            'confirm_password' => 'sometimes|string|same:password',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first() ?: 'Invalid or expired reset code.',
+            ], 400);
+        }
+
+        $resets = app(PasswordResetService::class);
+        $admin = $resets->adminByIdentifier((string) $request->identifier);
+
+        if (!$admin || !$resets->validate($admin, (string) $request->token)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid or expired reset code.',
+            ], 400);
+        }
+
+        $resets->complete($admin, (string) $request->password);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Password reset successfully',
         ]);
     }
 

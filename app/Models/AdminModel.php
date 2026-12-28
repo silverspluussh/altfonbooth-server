@@ -18,11 +18,17 @@ class AdminModel extends Authenticatable implements JWTSubject
         'email',
         'password',
         'role',
+        'password_reset_token',
+        'password_reset_expiration',
+        'password_reset_attempts',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'password_reset_token',
+        'password_reset_expiration',
+        'password_reset_attempts',
     ];
 
     protected $casts = [
