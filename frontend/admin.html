@@ -4,439 +4,163 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Altfon Admin</title>
-    <link rel="stylesheet" href="css/font-awesome.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        :root {
-            --sidebar-w: 260px;
-            --primary: #010a4c;
-            --primary-light: #1e2a6e;
-            --danger: #DC3545;
-            --success: #059669;
-            --warning: #d97706;
-            --bg: #f1f5f9;
-            --card-bg: #fff;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-        }
-        a { text-decoration: none; color: inherit; }
-        .hide { display: none !important; }
-
-        /* ---- LOGIN VIEW ---- */
-        #login-view {
-            display: flex; align-items: center; justify-content: center;
-            min-height: 100vh; background: var(--primary);
-            padding: 2rem;
-        }
-        .login-card {
-            background: #fff; border-radius: 16px; padding: 3rem;
-            width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-        .login-card h1 { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: .25rem; }
-        .login-card p { color: var(--text-muted); margin-bottom: 2rem; font-size: .9rem; }
-        .login-card label { display: block; font-weight: 600; font-size: .85rem; margin-bottom: .4rem; color: var(--text); }
-        .login-card input {
-            width: 100%; padding: .75rem 1rem; border: 2px solid var(--border);
-            border-radius: 10px; font-size: .95rem; margin-bottom: 1.2rem; outline: none;
-            transition: border .2s;
-        }
-        .login-card input:focus { border-color: var(--primary); }
-        .login-card button {
-            width: 100%; padding: .85rem; background: var(--primary); color: #fff;
-            border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
-            cursor: pointer; transition: opacity .2s;
-        }
-        .login-card button:hover { opacity: .9; }
-        .login-card button:disabled { opacity: .6; cursor: not-allowed; }
-
-        /* ---- APP LAYOUT ---- */
-        #app-view { display: none; min-height: 100vh; }
-
-        /* Sidebar */
-        #sidebar {
-            position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh;
-            background: var(--primary); color: #fff; z-index: 100;
-            display: flex; flex-direction: column; overflow-y: auto;
-        }
-        #sidebar .brand {
-            padding: 1.5rem 1.5rem 1rem; font-size: 1.4rem; font-weight: 800;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        #sidebar .brand span { color: rgba(255,255,255,0.6); font-weight: 400; }
-        #sidebar nav { flex: 1; padding: 1rem 0; }
-        #sidebar nav a {
-            display: flex; align-items: center; gap: .75rem;
-            padding: .75rem 1.5rem; color: rgba(255,255,255,0.7);
-            font-size: .9rem; font-weight: 500; transition: all .2s;
-        }
-        #sidebar nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
-        #sidebar nav a.active {
-            background: rgba(255,255,255,0.12); color: #fff;
-            border-right: 3px solid #fff;
-        }
-        #sidebar nav a i { width: 20px; text-align: center; font-size: 1.1rem; }
-        #sidebar .sidebar-footer {
-            padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        #sidebar .sidebar-footer a {
-            color: rgba(255,255,255,0.7); font-size: .85rem; display: flex; align-items: center; gap: .5rem;
-        }
-        #sidebar .sidebar-footer a:hover { color: #fff; }
-
-        #sidebar-overlay { display: none; }
-
-        /* Main */
-        #main {
-            margin-left: var(--sidebar-w); flex: 1; min-height: 100vh;
-        }
-        #main-header {
-            background: var(--card-bg); border-bottom: 1px solid var(--border);
-            padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
-            position: sticky; top: 0; z-index: 50;
-        }
-        #main-header h2 { font-size: 1.1rem; font-weight: 700; }
-        #main-header .admin-info { font-size: .85rem; color: var(--text-muted); }
-        #app-content { padding: 2rem; }
-
-        /* ---- COMPONENTS ---- */
-        .page-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
-        }
-        .page-header h2 { font-size: 1.4rem; font-weight: 700; }
-
-        .btn {
-            display: inline-flex; align-items: center; gap: .4rem;
-            padding: .55rem 1.2rem; border-radius: 8px; font-size: .85rem;
-            font-weight: 600; cursor: pointer; border: 2px solid transparent;
-            transition: all .2s; font-family: inherit;
-        }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: var(--primary-light); }
-        .btn-sm { padding: .35rem .8rem; font-size: .78rem; }
-        .btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
-        .btn-outline:hover { border-color: var(--text-muted); }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-danger:hover { opacity: .9; }
-        .btn:disabled { opacity: .6; cursor: not-allowed; }
-
-        .stat-grid {
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            gap: 1rem; margin-bottom: 2rem;
-        }
-        @media (max-width: 1000px) {
-            .stat-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-        @media (max-width: 500px) {
-            .stat-grid { grid-template-columns: 1fr; }
-        }
-        .stat-card {
-            background: var(--card-bg); border-radius: 12px; padding: 1.5rem;
-            display: flex; align-items: center; gap: 1rem;
-            border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            transition: transform .15s, box-shadow .15s;
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
-        }
-        .stat-icon {
-            width: 52px; height: 52px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.3rem; flex-shrink: 0;
-        }
-        .stat-info p { font-size: .75rem; color: var(--text-muted); font-weight: 500; margin-bottom: .1rem; text-transform: uppercase; letter-spacing: .04em; }
-        .stat-info h3 { font-size: 1.3rem; font-weight: 800; }
-
-        .card {
-            background: var(--card-bg); border-radius: 12px; padding: 1.5rem;
-            border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-        }
-        .card-header {
-            display: flex; align-items: center; gap: .5rem;
-            margin-bottom: 1rem;
-        }
-        .card-header h3 { font-size: 1rem; font-weight: 700; margin: 0; }
-
-        .dashboard-grid {
-            display: grid; grid-template-columns: 1fr 1fr;
-            gap: 1.25rem;
-        }
-        @media (max-width: 900px) {
-            .dashboard-grid { grid-template-columns: 1fr; }
-        }
-
-        /* Table */
-        .table-wrap { overflow-x: auto; }
-        table {
-            width: 100%; border-collapse: collapse; font-size: .85rem;
-        }
-        table th {
-            text-align: left; padding: .75rem 1rem; font-weight: 600;
-            color: var(--text-muted); font-size: .78rem; text-transform: uppercase;
-            letter-spacing: .03em; border-bottom: 2px solid var(--border);
-            white-space: nowrap;
-        }
-        table td {
-            padding: .7rem 1rem; border-bottom: 1px solid var(--border);
-            vertical-align: middle;
-        }
-        table tr:hover td { background: #f8fafc; }
-        .action-cell { white-space: nowrap; }
-        .action-cell .btn { margin-right: .3rem; }
-        code { background: #f1f5f9; padding: .15rem .4rem; border-radius: 4px; font-size: .8rem; }
-
-        .badge {
-            display: inline-block; padding: .2rem .6rem; border-radius: 20px;
-            font-size: .75rem; font-weight: 600;
-        }
-        .badge-success { background: #dcfce7; color: #166534; }
-        .badge-danger { background: #fce4ec; color: #c62828; }
-        .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-primary { background: #dbeafe; color: #1e40af; }
-        .badge-secondary { background: #f1f5f9; color: #475569; }
-
-        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
-        .error-state { text-align: center; padding: 3rem 1rem; color: var(--danger); }
-
-        /* Search */
-        .search-bar { margin-bottom: 1rem; }
-        .search-bar input {
-            width: 100%; max-width: 400px; padding: .6rem 1rem;
-            border: 2px solid var(--border); border-radius: 8px; font-size: .9rem;
-            outline: none; font-family: inherit;
-        }
-        .search-bar input:focus { border-color: var(--primary); }
-
-        /* Modal */
-        #modal-overlay {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-            z-index: 200; align-items: center; justify-content: center;
-            padding: 2rem;
-        }
-        #modal-overlay.active { display: flex; }
-        .modal {
-            background: #fff; border-radius: 16px; width: 100%; max-width: 520px;
-            max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-        }
-        .modal-header {
-            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
-        .modal-close {
-            background: none; border: none; font-size: 1.5rem; cursor: pointer;
-            color: var(--text-muted); padding: .25rem; line-height: 1;
-        }
-        .modal-close:hover { color: var(--text); }
-        .modal-body { padding: 1.5rem; }
-        .modal-footer {
-            padding: 1rem 1.5rem; border-top: 1px solid var(--border);
-            display: flex; justify-content: flex-end; gap: .75rem;
-        }
-
-        /* Form inside modal */
-        .modal-body label {
-            display: block; font-weight: 600; font-size: .82rem;
-            margin-bottom: .35rem; color: var(--text);
-        }
-        .modal-body input, .modal-body select, .modal-body textarea {
-            width: 100%; padding: .6rem .8rem; border: 2px solid var(--border);
-            border-radius: 8px; font-size: .9rem; margin-bottom: 1rem;
-            outline: none; font-family: inherit; transition: border .2s;
-        }
-        .modal-body input:focus, .modal-body select:focus { border-color: var(--primary); }
-
-        /* Settings */
-        .settings-layout {
-            display: grid; grid-template-columns: 280px 1fr;
-            gap: 1.5rem; max-width: 800px;
-        }
-        @media (max-width: 700px) {
-            .settings-layout { grid-template-columns: 1fr; }
-        }
-        .settings-profile {
-            text-align: center; padding: 2.5rem 1.5rem;
-        }
-        .settings-avatar {
-            font-size: 4rem; color: var(--primary); margin-bottom: .75rem;
-        }
-        .settings-profile h3 {
-            font-size: 1.2rem; font-weight: 700; margin-bottom: .25rem;
-        }
-        .settings-username {
-            color: var(--text-muted); font-size: .85rem; margin-bottom: 1rem;
-        }
-        .settings-role {
-            display: inline-block;
-        }
-        .settings-form-card h3 {
-            font-size: 1.1rem; font-weight: 700; margin-bottom: .25rem;
-        }
-        .settings-form-card h3 i {
-            color: var(--primary); margin-right: .5rem;
-        }
-        .settings-subtitle {
-            color: var(--text-muted); font-size: .85rem; margin-bottom: 1.5rem;
-        }
-        .form-group {
-            margin-bottom: 1.25rem;
-        }
-        .form-group label {
-            display: block; font-weight: 600; font-size: .82rem;
-            margin-bottom: .4rem; color: var(--text);
-        }
-        .form-group label i {
-            width: 16px; color: var(--text-muted); margin-right: .35rem;
-        }
-        .form-group input {
-            width: 100%; padding: .7rem 1rem; border: 2px solid var(--border);
-            border-radius: 10px; font-size: .9rem; outline: none;
-            font-family: inherit; transition: border .2s;
-        }
-        .form-group input:focus {
-            border-color: var(--primary);
-        }
-        .form-actions {
-            display: flex; gap: .75rem; margin-top: 1.5rem;
-        }
-
-        /* Pagination */
-        .pagination {
-            display: flex; align-items: center; gap: .35rem;
-            padding: 1rem 0; flex-wrap: wrap;
-        }
-        .page-btn { min-width: 36px; justify-content: center; }
-        .page-dots { padding: 0 .25rem; color: var(--text-muted); font-weight: 600; }
-        .page-info {
-            margin-left: auto; font-size: .8rem; color: var(--text-muted);
-            font-weight: 500;
-        }
-        .pagination .btn:disabled {
-            opacity: .35; cursor: not-allowed;
-        }
-
-        /* Loader */
-        .loader-wrapper {
-            display: flex; flex-direction: column; align-items: center;
-            justify-content: center; padding: 3rem; color: var(--text-muted);
-        }
-        .spinner {
-            width: 36px; height: 36px; border: 3px solid var(--border);
-            border-top-color: var(--primary); border-radius: 50%;
-            animation: spin .6s linear infinite; margin-bottom: 1rem;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Responsive */
-        .mobile-toggle {
-            display: none; position: fixed; top: 1rem; left: 1rem; z-index: 150;
-            align-items: center; justify-content: center;
-            width: 40px; height: 40px; border-radius: 10px;
-            background: var(--card-bg); border: 1px solid var(--border);
-            font-size: 1.2rem; cursor: pointer; color: var(--text);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .checkbox-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
-        .checkbox-row label { display: flex; align-items: center; gap: .4rem; font-weight: 500; }
-        .form-hint { font-size: .8rem; color: #64748b; margin: -.5rem 0 1rem; }
-
-        @media (max-width: 768px) {
-            .mobile-toggle { display: inline-flex; }
-            :root { --sidebar-w: 0px; }
-            #sidebar {
-                transform: translateX(-100%); transition: transform .3s;
-                width: 260px;
-            }
-            #sidebar.open { transform: translateX(0); }
-            #sidebar-overlay {
-                display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
-                z-index: 99;
-            }
-            #sidebar.open ~ #sidebar-overlay { display: block; }
-            #main { margin-left: 0; }
-            #app-content { padding: 1.5rem 1rem; padding-top: 3.5rem; }
-            .stat-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-        }
-    </style>
+    <link rel="icon" href="images/logo.png" type="image/png">
+    <link rel="stylesheet" href="css/portal.css">
+    <link rel="stylesheet" href="css/admin-portal.css">
 </head>
-<body>
+<body class="alt-portal">
 
-<!-- LOGIN VIEW -->
-<div id="login-view">
-    <div class="login-card">
-        <h1>Altfon Admin</h1>
-        <p>Sign in to manage your platform</p>
-        <form id="login-form">
-            <label>Username</label>
-            <input id="login-username" type="text" required autocomplete="username">
-            <label>Password</label>
-            <input id="login-password" type="password" required autocomplete="current-password">
-            <button type="submit">Login</button>
+<main id="login-view" class="alt-auth">
+    <section class="alt-auth__card" aria-labelledby="admin-login-title">
+        <div class="alt-auth__brand">
+            <span class="alt-brand__mark">A</span>
+            <span class="alt-brand__name">Altfon <span>Admin</span></span>
+        </div>
+
+        <h1 class="alt-auth__title" id="admin-login-title">Admin sign in</h1>
+        <p class="alt-auth__description">Sign in to manage subscribers, SIP accounts and platform billing.</p>
+
+        <form id="login-form" class="alt-auth__form" novalidate>
+            <div class="alt-alert alt-alert--danger" id="admin-login-alert" role="alert" tabindex="-1" hidden>
+                <span class="alt-alert__icon" id="admin-login-alert-icon"></span>
+                <div class="alt-alert__content">
+                    <span class="alt-alert__title" id="admin-login-alert-title"></span>
+                    <span id="admin-login-alert-message"></span>
+                </div>
+            </div>
+
+            <div class="alt-field">
+                <label class="alt-label" for="login-username">Username</label>
+                <input class="alt-input" id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="login-username-error" autofocus>
+                <span class="alt-field__error" id="login-username-error" hidden>
+                    <i data-lucide="circle-x"></i><span data-field-error-text></span>
+                </span>
+            </div>
+
+            <div class="alt-field">
+                <label class="alt-label" for="login-password">Password</label>
+                <div class="alt-password-field">
+                    <input class="alt-input" id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+                    <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="login-password">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                <span class="alt-field__error" id="login-password-error" hidden>
+                    <i data-lucide="circle-x"></i><span data-field-error-text></span>
+                </span>
+            </div>
+
+            <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block">Log in</button>
         </form>
-    </div>
-</div>
 
-<!-- APP VIEW -->
-<div id="app-view">
-    <!-- Mobile toggle button -->
-    <button id="sidebar-toggle" class="mobile-toggle"><i class="fa fa-bars"></i></button>
+        <p class="alt-auth__footer">Access is limited to authorised Altfon administrators.</p>
+    </section>
+</main>
 
-    <!-- Sidebar Overlay (mobile) -->
-    <div id="sidebar-overlay" onclick="document.getElementById('sidebar').classList.remove('open')"></div>
+<div id="app-view" class="alt-shell is-hidden" data-portal-shell>
+    <aside class="alt-sidebar" id="admin-sidebar" data-portal-sidebar>
+        <div class="alt-sidebar__brand">
+            <a class="alt-brand" href="#dashboard">
+                <span class="alt-brand__mark">A</span>
+                <span class="alt-brand__name">Altfon <span>Admin</span></span>
+            </a>
+            <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-sidebar__close" data-portal-sidebar-close aria-label="Close navigation">
+                <i data-lucide="x"></i>
+            </button>
+            <button type="button" class="alt-sidebar__collapse" data-portal-collapse aria-label="Collapse sidebar">
+                <i data-lucide="panel-left-close"></i>
+            </button>
+        </div>
 
-    <!-- Sidebar -->
-    <aside id="sidebar">
-        <div class="brand">Altfon <span>Admin</span></div>
-        <nav>
-            <a href="#dashboard" data-view="dashboard"><i class="fa fa-dashboard"></i> Dashboard</a>
-            <a href="#subscribers" data-view="subscribers"><i class="fa fa-users"></i> Subscribers</a>
-            <a href="#countries" data-view="countries"><i class="fa fa-globe"></i> Countries</a>
-            <a href="#auth-users" data-view="auth-users"><i class="fa fa-phone"></i> SIP Accounts</a>
-            <a href="#destinations" data-view="destinations"><i class="fa fa-map-marker"></i> Destinations</a>
-            <a href="#purchase-history" data-view="purchase-history"><i class="fa fa-credit-card"></i> Credits & History</a>
-            <a href="#admins" data-view="admins"><i class="fa fa-shield"></i> Admin Management</a>
-            <a href="#settings" data-view="settings"><i class="fa fa-cog"></i> Settings</a>
-        </nav>
-        <div class="sidebar-footer">
-            <a href="#" id="logout-btn"><i class="fa fa-sign-out"></i> Logout</a>
+        <div class="alt-sidebar__body">
+            <nav class="alt-nav" aria-label="Primary">
+                <div class="alt-nav__group">
+                    <div class="alt-nav__label">Overview</div>
+                    <a class="alt-nav__item is-active" href="#dashboard" data-view="dashboard" aria-current="page">
+                        <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+                    </a>
+                </div>
+                <div class="alt-nav__group">
+                    <div class="alt-nav__label">Accounts</div>
+                    <a class="alt-nav__item" href="#subscribers" data-view="subscribers">
+                        <i data-lucide="users"></i><span>Subscribers</span>
+                    </a>
+                    <a class="alt-nav__item" href="#countries" data-view="countries">
+                        <i data-lucide="globe"></i><span>Countries</span>
+                    </a>
+                    <a class="alt-nav__item" href="#auth-users" data-view="auth-users">
+                        <i data-lucide="phone"></i><span>SIP accounts</span>
+                    </a>
+                    <a class="alt-nav__item" href="#destinations" data-view="destinations">
+                        <i data-lucide="map-pin"></i><span>Destinations</span>
+                    </a>
+                </div>
+                <div class="alt-nav__group">
+                    <div class="alt-nav__label">Billing</div>
+                    <a class="alt-nav__item" href="#purchase-history" data-view="purchase-history">
+                        <i data-lucide="credit-card"></i><span>Credits &amp; history</span>
+                    </a>
+                </div>
+                <div class="alt-nav__group">
+                    <div class="alt-nav__label">Administration</div>
+                    <a class="alt-nav__item" href="#admins" data-view="admins" data-admin-super-only hidden>
+                        <i data-lucide="shield"></i><span>Admin management</span>
+                    </a>
+                    <a class="alt-nav__item" href="#settings" data-view="settings">
+                        <i data-lucide="settings"></i><span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <div class="alt-sidebar__footer">
+            <div class="alt-sidebar__user">
+                <span class="alt-avatar alt-avatar--brand" data-admin-initial>AD</span>
+                <div class="alt-sidebar__user-text">
+                    <div class="alt-sidebar__user-name" data-admin-name>Admin</div>
+                    <div class="alt-sidebar__user-meta" data-admin-role>Administrator</div>
+                </div>
+            </div>
+            <button type="button" class="alt-nav__item alt-nav__item--button" data-admin-logout>
+                <i data-lucide="log-out"></i><span>Log out</span>
+            </button>
         </div>
     </aside>
 
-    <!-- Main Content -->
-    <div id="main">
-        <div id="app-content">
-            <!-- Dynamic content rendered by admin.js -->
-        </div>
-    </div>
-</div>
+    <div class="alt-sidebar-scrim" data-portal-sidebar-scrim></div>
 
-<!-- MODAL -->
-<div id="modal-overlay">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-title">Modal</h3>
-            <button class="modal-close" id="modal-close">&times;</button>
-        </div>
-        <div class="modal-body" id="modal-body"></div>
-        <div class="modal-footer">
-            <button class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
-            <button class="btn btn-primary" id="modal-submit">Save</button>
-        </div>
+    <div class="alt-shell__main">
+        <header class="alt-topbar">
+            <button type="button" class="alt-icon-btn alt-topbar__menu" data-portal-sidebar-toggle aria-label="Open navigation">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="alt-topbar__title" id="admin-topbar-title">Dashboard</div>
+            <div class="alt-topbar__actions">
+                <div class="alt-menu-wrap">
+                    <button type="button" class="alt-btn alt-btn--ghost alt-btn--sm" data-portal-menu-trigger="admin-user-menu" aria-label="Account menu">
+                        <span class="alt-avatar alt-avatar--sm" data-admin-initial>AD</span>
+                        <i data-lucide="chevron-down"></i>
+                    </button>
+                    <div class="alt-menu" data-portal-menu="admin-user-menu">
+                        <div class="alt-menu__label">Account</div>
+                        <a class="alt-menu__item" href="#settings"><i data-lucide="settings"></i>Settings</a>
+                        <div class="alt-menu__separator"></div>
+                        <button type="button" class="alt-menu__item alt-menu__item--danger" data-admin-logout>
+                            <i data-lucide="log-out"></i>Log out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="app-content" class="alt-content" role="main"></main>
     </div>
 </div>
 
 <script src="js/session.js"></script>
 <script src="js/altfon.js"></script>
+<script src="js/vendor/lucide.min.js"></script>
+<script src="js/portal.js"></script>
 <script src="js/admin.js"></script>
 
 </body>

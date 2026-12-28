@@ -1,0 +1,46 @@
+.alt-portal .alt-icon-btn--success:hover {
+  background: var(--alt-success-soft);
+  color: var(--alt-success-soft-foreground);
+}
+
+.alt-portal .alt-icon-btn--warning:hover {
+  background: var(--alt-warning-soft);
+  color: var(--alt-warning-soft-foreground);
+}
+
+.alt-portal .admin-profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--alt-space-3);
+  text-align: center;
+}
+
+.alt-portal .admin-profile-summary .alt-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: var(--alt-text-xl);
+}
+
+.alt-portal .admin-profile-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.alt-portal .admin-skeleton-value {
+  width: 60%;
+  height: 30px;
+  border-radius: var(--alt-radius-md);
+}
+
+.alt-portal .admin-account-option-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--alt-space-4);
+}
+
+.alt-portal .admin-settings-form {
+  margin-top: var(--alt-space-5);
+}

@@ -1,226 +1,243 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
-  <title>Login | Altfon VOIP Technologies</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Altfon Portal</title>
+  <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body class="alt-portal">
+  <main class="alt-auth">
+    <section class="alt-auth__card" aria-labelledby="login-title">
+      <a class="alt-auth__brand" href="index">
+        <span class="alt-brand__mark">A</span>
+        <span class="alt-brand__name">Altfon <span>Portal</span></span>
+      </a>
 
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/animate-custom.css">
-  <link rel="stylesheet" href="css/font-awesome.min.css">
-  <link rel="stylesheet" href="css/vendor/component.css">
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700,800" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" rel="stylesheet">
-  <style>
-    .login-container {
-        padding: 100px 0;
-        background: #f9f9f9;
-    }
-    .login-card {
-        background: #fff;
-        padding: 40px;
-        border-radius: 10px;
-        box-shadow: 0 5px 25px rgba(0,0,0,0.05);
-        max-width: 450px;
-        margin: 0 auto;
-    }
-    .form-group { margin-bottom: 20px; }
-    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
-    .form-control { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
-    .btn-submit { background: #010a4c; color: #fff; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; width: 100%; font-weight: 700; }
-    
-    .password-wrapper { position: relative; }
-    .password-wrapper .toggle-password {
-        position: absolute;
-        right: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        cursor: pointer;
-        color: #6c757d;
-        z-index: 10;
-        font-size: 1.1rem;
-    }
-  </style>
-<link rel="stylesheet" href="css/style.css"></head>
-<body>
-<header class="l-header creative-layout">
-  <div class="sticky">
-    <nav class="top-bar" data-topbar="">
-      <div class="page-section home-page large-1 columns" id="page-content">
-        <ul class="title-area ">
-          <li class="name">
-            <h1><a href="index" rel="home" title="Voip" class="active">Altfon</a></h1>
-          </li>
-        </ul>
-      </div>
-      <section class="creative top-bar-section large-9 columns">
-        <div class="menu-main-men-container">
-          <ul id="menu-main-men" class="menu right">
-            <li><a href="index">Home</a></li>
-            <li><a href="services">Services</a></li>
-            <li><a href="about">About Us</a></li>
-            <li><a href="contact">Contact Us</a></li>
-          </ul>
+      <h1 class="alt-auth__title" id="login-title">Log in to your account</h1>
+      <p class="alt-auth__description">Enter your credentials to access the Altfon Booth dashboard.</p>
+
+      <form id="loginForm" class="alt-auth__form" novalidate>
+        <div class="alt-alert alt-alert--danger" id="auth-alert" role="alert" tabindex="-1" hidden>
+          <span class="alt-alert__icon" id="auth-alert-icon"></span>
+          <div class="alt-alert__content">
+            <span class="alt-alert__title" id="auth-alert-title"></span>
+            <span id="auth-alert-message"></span>
+          </div>
         </div>
-      </section>
-    </nav>
-  </div>
-</header>
 
-<section class="login-container">
-  <div class="row">
-    <div class="large-12 columns">
-      <div class="login-card">
-        <h2 class="text-center">Login to your Account</h2>
-        <p class="text-center" style="margin-bottom: 30px;">Enter your credentials to access the Altfon Booth dashboard.</p>
-        
-        <form id="loginForm">
-            <div class="form-group">
-                <label>Username or Email</label>
-                <input type="text" id="identifier" class="form-control" placeholder="Username" required>
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <div class="password-wrapper">
-                    <input type="password" id="password" class="form-control" placeholder="Password" required>
-                    <i class="fa fa-eye-slash toggle-password" onclick="togglePassword('password', this)"></i>
-                </div>
-            </div>
-            <button type="submit" class="btn-submit">LOGIN NOW</button>
-        </form>
-        
-        <p class="text-center" style="margin-top: 20px;">
-            Don't have an account? <a href="signup" style="color: #010a4c; font-weight: 700;">Signup Here</a>
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
+        <div class="alt-field">
+          <label class="alt-label" for="identifier">Username or email</label>
+          <input class="alt-input" id="identifier" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="identifier-error" autofocus>
+          <span class="alt-field__error" id="identifier-error" hidden>
+            <i data-lucide="circle-x"></i><span data-field-error-text></span>
+          </span>
+        </div>
 
-<footer class="l-footer-columns">
-  <div class="row">
-    <section class="block">
-      <div class="large-12 columns text-center">
-        <p>© 2026 Altfon Booth. All rights reserved.</p>
-      </div>
+        <div class="alt-field">
+          <label class="alt-label" for="password">Password</label>
+          <div class="alt-password-field">
+            <input class="alt-input" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
+            <button type="button" class="alt-icon-btn alt-icon-btn--sm alt-password-toggle" data-password-toggle="password">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+          <span class="alt-field__error" id="password-error" hidden>
+            <i data-lucide="circle-x"></i><span data-field-error-text></span>
+          </span>
+        </div>
+
+        <button type="submit" class="alt-btn alt-btn--primary alt-btn--lg alt-btn--block">Log in</button>
+      </form>
+
+      <p class="alt-auth__footer">Don't have an account? <a href="signup">Sign up</a></p>
     </section>
-  </div>
-</footer>
+  </main>
 
-<script src="js/jquery.js"></script>
-<script src="js/session.js"></script>
-<script src="js/altfon.js"></script>
-<script>
-    function togglePassword(id, icon) {
-        const input = document.getElementById(id);
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
-        } else {
-            input.type = 'password';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
-        }
-    }
+  <script src="js/session.js"></script>
+  <script src="js/altfon.js"></script>
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/portal.js"></script>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const identifierInput = document.getElementById('identifier');
+    const passwordInput = document.getElementById('password');
+    const identifierError = document.getElementById('identifier-error');
+    const passwordError = document.getElementById('password-error');
+    const authAlert = document.getElementById('auth-alert');
+    const authAlertIcon = document.getElementById('auth-alert-icon');
+    const authAlertTitle = document.getElementById('auth-alert-title');
+    const authAlertMessage = document.getElementById('auth-alert-message');
+    let submitting = false;
 
     function nextPage() {
-        const raw = new URLSearchParams(window.location.search).get('next');
+      const raw = new URLSearchParams(window.location.search).get('next');
+      if (!raw) return 'dashboard';
 
-        if (!raw) return 'dashboard';
-
-        try {
-            const decoded = decodeURIComponent(raw);
-            if (/^[a-zA-Z0-9_./-]+$/.test(decoded) && !decoded.startsWith('//')) {
-                return decoded;
-            }
-        } catch (error) {
-            // Ignore malformed redirect targets.
+      try {
+        const decoded = decodeURIComponent(raw);
+        if (/^[a-zA-Z0-9_./-]+$/.test(decoded) && !decoded.startsWith('//')) {
+          return decoded;
         }
-
+      } catch (error) {
         return 'dashboard';
+      }
+
+      return 'dashboard';
     }
 
+    function showAuthAlert(message, tone, title) {
+      const resolvedTone = tone || 'danger';
+      const titles = {
+        danger: 'Sign in failed',
+        warning: 'Please check your session',
+        success: 'Signed in',
+        info: 'Notice'
+      };
+      const icons = {
+        danger: 'circle-x',
+        warning: 'triangle-alert',
+        success: 'circle-check',
+        info: 'info'
+      };
+      authAlert.className = `alt-alert alt-alert--${resolvedTone}`;
+      authAlert.hidden = false;
+      authAlertTitle.textContent = title || titles[resolvedTone] || 'Notice';
+      authAlertMessage.textContent = message;
+      authAlertIcon.innerHTML = `<i data-lucide="${icons[resolvedTone] || 'info'}"></i>`;
+      Portal.refreshIcons();
+    }
+
+    function hideAuthAlert() {
+      authAlert.hidden = true;
+    }
+
+    function validateIdentifier() {
+      const value = identifierInput.value.trim();
+      if (!value) {
+        Portal.setFieldError(identifierInput, identifierError, 'Enter your username or email.');
+        return false;
+      }
+      Portal.setFieldError(identifierInput, identifierError, '');
+      return true;
+    }
+
+    function validatePassword() {
+      if (!passwordInput.value) {
+        Portal.setFieldError(passwordInput, passwordError, 'Enter your password.');
+        return false;
+      }
+      Portal.setFieldError(passwordInput, passwordError, '');
+      return true;
+    }
+
+    identifierInput.addEventListener('blur', validateIdentifier);
+    passwordInput.addEventListener('blur', validatePassword);
+    identifierInput.addEventListener('input', () => {
+      hideAuthAlert();
+      if (identifierInput.getAttribute('aria-invalid') === 'true') validateIdentifier();
+    });
+    passwordInput.addEventListener('input', () => {
+      hideAuthAlert();
+      if (passwordInput.getAttribute('aria-invalid') === 'true') validatePassword();
+    });
+
     UserSession.ready().then((active) => {
-        if (active) {
-            window.location.href = nextPage();
-            return;
-        }
+      if (active) {
+        window.location.href = nextPage();
+        return;
+      }
 
-        if (new URLSearchParams(window.location.search).get('expired')) {
-            UI.showToast('Your session expired. Please log in again.', 'error');
-        }
+      if (new URLSearchParams(window.location.search).get('expired')) {
+        showAuthAlert('Your session expired. Please log in again.', 'warning', 'Session expired');
+      }
     });
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = e.target.querySelector('button');
-        btn.disabled = true;
-        btn.innerText = 'AUTHENTICATING...';
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitting) return;
 
-        try {
-            const response = await apiRequest('/login', {
+      hideAuthAlert();
+      const identifierOk = validateIdentifier();
+      const passwordOk = validatePassword();
+      if (!identifierOk || !passwordOk) {
+        (identifierOk ? passwordInput : identifierInput).focus();
+        return;
+      }
+
+      submitting = true;
+      let redirecting = false;
+      const submitButton = loginForm.querySelector('button[type="submit"]');
+      Portal.setButtonLoading(submitButton, true, 'Signing in…');
+
+      try {
+        const response = await apiRequest('/login', {
+          method: 'POST',
+          retryOnUnauthorized: false,
+          auth: false,
+          body: JSON.stringify({
+            username: identifierInput.value.trim(),
+            password: passwordInput.value
+          })
+        });
+
+        UserSession.setSession(response.token, response.user);
+        showAuthAlert('Login successful. Redirecting…', 'success', 'Signed in');
+        redirecting = true;
+        window.setTimeout(() => {
+          window.location.href = nextPage();
+        }, 800);
+      } catch (error) {
+        const reason = error?.data?.error?.reason;
+        const details = error?.data?.error?.details || {};
+
+        if (reason === 'booth_account_required' && details.setup_token) {
+          const shouldCreate = await Portal.confirm({
+            title: 'Create a booth account?',
+            message: 'You do not have a booth account yet. Create one now to continue?',
+            confirmLabel: 'Create booth account',
+            tone: 'primary'
+          });
+
+          if (shouldCreate) {
+            try {
+              const created = await fetch(`${CONFIG.API_BASE}/account-channels`, {
                 method: 'POST',
-                retryOnUnauthorized: false,
-                auth: false,
-                body: JSON.stringify({
-                    username: document.getElementById('identifier').value,
-                    password: document.getElementById('password').value
-                })
-            });
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'Authorization': `Bearer ${details.setup_token}`
+                },
+                body: JSON.stringify({ channel: 'booth' })
+              });
 
-            UserSession.setSession(response.token, response.user);
-            UI.showToast('Login successful! Redirecting...');
+              const payload = await created.json();
+              if (!created.ok || payload.status !== true || !payload.token) {
+                throw new Error(payload.message || 'Could not create a booth account.');
+              }
 
-            setTimeout(() => {
+              UserSession.setSession(payload.token, payload.user);
+              showAuthAlert('Booth account created. Redirecting…', 'success', 'Booth account created');
+              redirecting = true;
+              window.setTimeout(() => {
                 window.location.href = nextPage();
-            }, 1000);
-
-        } catch (error) {
-            const reason = error?.data?.error?.reason;
-            const details = error?.data?.error?.details || {};
-
-            if (reason === 'booth_account_required' && details.setup_token) {
-                const shouldCreate = window.confirm(
-                    'You do not have a booth account yet. Create one now?'
-                );
-
-                if (shouldCreate) {
-                    try {
-                        const created = await fetch(`${CONFIG.API_BASE}/account-channels`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'Authorization': `Bearer ${details.setup_token}`,
-                            },
-                            body: JSON.stringify({ channel: 'booth' }),
-                        });
-
-                        const payload = await created.json();
-
-                        if (!created.ok || payload.status !== true || !payload.token) {
-                            throw new Error(payload.message || 'Could not create a booth account.');
-                        }
-
-                        UserSession.setSession(payload.token, payload.user);
-                        UI.showToast('Booth account created! Redirecting...');
-                        setTimeout(() => {
-                            window.location.href = nextPage();
-                        }, 1000);
-                        return;
-                    } catch (createError) {
-                        UI.showToast(createError.message, 'error');
-                    }
-                }
-            } else {
-                UI.showToast(error.message, 'error');
+              }, 800);
+              return;
+            } catch (createError) {
+              showAuthAlert(createError?.message || 'Could not create a booth account.', 'danger', 'Booth account not created');
             }
-
-            btn.disabled = false;
-            btn.innerText = 'LOGIN NOW';
+          } else {
+            showAuthAlert('A booth account is required to access the dashboard.', 'warning', 'Booth account required');
+          }
+        } else {
+          showAuthAlert(error?.message || 'Check your credentials and try again.', 'danger', 'Sign in failed');
         }
+      } finally {
+        submitting = false;
+        if (!redirecting) Portal.setButtonLoading(submitButton, false);
+      }
     });
-</script>
+  </script>
 </body>
 </html>
